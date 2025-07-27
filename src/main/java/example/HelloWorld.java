@@ -12,6 +12,7 @@ public class HelloWorld {
     @ConfigProperty(name = "gui.skip", defaultValue = "true")
     boolean skipGui;
 
+    //
     public void onStart(@Observes StartupEvent ev) {
         if (skipGui) {
             System.out.println("Skipping GUI");
