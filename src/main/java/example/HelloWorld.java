@@ -13,6 +13,7 @@ public class HelloWorld {
     boolean skipGui;
 
     //
+    //
     public void onStart(@Observes StartupEvent ev) {
         if (skipGui) {
             System.out.println("Skipping GUI");
