@@ -10,7 +10,6 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
-import org.acme.hibernate.orm.panache.repository.Fruit;
 import org.jboss.logging.Logger;
 
 import java.util.List;
@@ -52,7 +51,7 @@ public class FruitEntityResource {
     @PUT
     @Path("{id}")
     @Transactional
-    public FruitEntity update(Long id, Fruit fruit) {
+    public FruitEntity update(Long id, FruitEntity fruit) {
         if (fruit.name == null) {
             throw new WebApplicationException("Fruit Name was not set on request.", 422);
         }

@@ -15,11 +15,6 @@ public class FruitsEndpointTest {
         performTest("/entity/fruits");
     }
 
-    @Test
-    public void testFruitRepository() {
-        performTest("/repository/fruits");
-    }
-
     private void performTest(String path) {
         //List all, should have all 3 fruits the database has initially:
         given()
