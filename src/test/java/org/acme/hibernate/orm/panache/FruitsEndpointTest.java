@@ -12,13 +12,13 @@ public class FruitsEndpointTest {
 
     @Test
     public void testFruitEntity() {
-        performTest("/entity/fruits");
+        performTest();
     }
 
-    private void performTest(String path) {
+    private void performTest() {
         //List all, should have all 3 fruits the database has initially:
         given()
-                .when().get(path)
+                .when().get("/entity/fruits")
                 .then()
                 .statusCode(200)
                 .body(
@@ -28,13 +28,13 @@ public class FruitsEndpointTest {
 
         //Delete the Cherry:
         given()
-                .when().delete(path + "/1")
+                .when().delete("/entity/fruits" + "/1")
                 .then()
                 .statusCode(204);
 
         //List all, cherry should be missing now:
         given()
-                .when().get(path)
+                .when().get("/entity/fruits")
                 .then()
                 .statusCode(200)
                 .body(
