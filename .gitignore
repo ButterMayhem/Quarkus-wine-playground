@@ -10,6 +10,7 @@ bin/
 *.iml
 *.iws
 *.log
+todo.txt
 # NetBeans
 nb-configuration.xml
 
