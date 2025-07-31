@@ -21,7 +21,8 @@ public class CommandExecutorAdapterTest {
                 new WineCommandTemplate(Files.createTempDirectory(UUID.randomUUID().toString()).toString(),
                         new String[0]);
 
-        given().contentType(ContentType.JSON).body(command).when().post("/command/wine/createEnvironment").then().statusCode(200).body("exitCode", equalTo(0));
+        given().contentType(ContentType.JSON).body(command).when().post("/command/wine/createEnvironment").then()
+                .statusCode(200).body("exitCode", equalTo(0));
     }
 
     @Test

@@ -20,6 +20,7 @@ public class WineCommandTemplate {
         return winePrefix;
     }
 
+
     public void setWinePrefix(String winePrefix) {
         this.winePrefix = winePrefix;
     }

@@ -9,7 +9,6 @@ public record CommandResult(int exitCode, String output, String error, List<Stri
         this.error = error;
         this.additionalParams = additionalParams;
     }
-
     public CommandResult(int exitCode, String output, String error) {
         this(exitCode, output, error, null);
     }
