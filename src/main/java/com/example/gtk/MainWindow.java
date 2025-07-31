@@ -1,10 +1,14 @@
 package com.example.gtk;
 
+import com.example.command.WineCommandExecutorService;
+import io.github.jwharm.javagi.base.GErrorException;
 import io.quarkus.runtime.Startup;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.gnome.gio.Cancellable;
+import org.gnome.gio.File;
 import org.gnome.gtk.*;
 
 @ApplicationScoped
@@ -14,6 +18,8 @@ public class MainWindow {
     boolean skipGui;
     @Inject
     Application application;
+    @Inject
+    WineCommandExecutorService wineCommandExecutorService;
 
     @PostConstruct
     public void showHelloWorld() {
@@ -25,15 +31,36 @@ public class MainWindow {
                 .setHalign(Align.CENTER)
                 .setValign(Align.CENTER)
                 .build();
-        var button = Button.withLabel("Hello world!");
-        button.onClicked(this::handleButton);
+        var createWineEnvironment = Button.withLabel("Hello world!");
+        createWineEnvironment.onClicked(this::handleButton);
 
-        box.append(button);
+        box.append(createWineEnvironment);
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
         application.getActiveWindow().setChild(box);
     }
 
     private void handleButton() {
-        System.out.println("Hello world!");
+        FileDialog fileDialog = new FileDialog();
+        fileDialog.setTitle("Select Wine Environment");
+        fileDialog.selectFolder(application.getActiveWindow(), Cancellable.builder().build(),
+                (sourceObject, res, data) -> {
+                    try {
+                        File result = fileDialog.selectFolderFinish(res);
+                        System.out.println(result);
+                        System.out.println(result.getPath());
+                    } catch (GErrorException e) {
+                        throw new RuntimeException(e);
+                    }
+                    System.out.println("Finished callback");
+                });
+
+//        final CreateWineEnvironmentCommand createWineEnvironmentCommand = new CreateWineEnvironmentCommand();
+//        createWineEnvironmentCommand.setWinePrefix("");
+//        wineCommandExecutorService.executeCreateWineEnvironment(createWineEnvironmentCommand);
     }
 
 }
