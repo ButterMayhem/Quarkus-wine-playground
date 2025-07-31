@@ -12,6 +12,7 @@ import java.util.UUID;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.CoreMatchers.equalTo;
 
+// todo run these in a container
 @QuarkusTest
 public class CommandExecutorAdapterTest {
     @Test
