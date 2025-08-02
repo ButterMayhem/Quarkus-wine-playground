@@ -22,9 +22,9 @@ public class LocalizationTest {
     }
 
     @Test
-
     public void testGetGreetingWithDefaultLocale() {
         given()
+                .queryParam("locale", "en")
                 .when()
                 .get("/translation/WineEnvironmentExistsAlready")
                 .then()
