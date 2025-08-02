@@ -1,7 +1,7 @@
 package com.example;
 
 import com.example.command.model.WineCommandTemplate;
-import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.junit.QuarkusIntegrationTest;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
 
@@ -13,8 +13,8 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.CoreMatchers.equalTo;
 
 // todo run these in a container
-@QuarkusTest
-public class CommandExecutorAdapterTest {
+@QuarkusIntegrationTest
+public class CommandExecutorAdapterIT {
     @Test
     public void testCreateWineEnvironment() throws IOException {
         WineCommandTemplate command =
