@@ -3,6 +3,8 @@
 .classpath
 .settings/
 bin/
+# My symlinks
+mydockerfile
 
 # IntelliJ
 .idea
