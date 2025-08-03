@@ -1,7 +1,10 @@
 package com.example.command;
 
-import com.example.command.model.WineCommandTemplate;
+import com.example.command.model.WineCommandRequest;
 import com.example.command.model.wine.CreateWineEnvironmentCommand;
+import com.example.command.model.wine.WinePrefix;
+import com.example.command.model.wine.WineRunExeCommand;
+import com.example.command.model.wine.WineRunExeRequest;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
@@ -27,8 +30,16 @@ public class WineCommandExecutorResource {
     @POST
     @Path("createEnvironment")
     @Transactional
-    public CommandResult execute(WineCommandTemplate command) {
-        return wineCommandExecutorService.executeCreateWineEnvironment(new CreateWineEnvironmentCommand(command));
+    public CommandResult execute(WineCommandRequest command) {
+        return wineCommandExecutorService.executeCreateWineEnvironment(new CreateWineEnvironmentCommand(new WinePrefix(command.winePrefix()),
+                command.args()));
+    }
+
+    @POST
+    @Path("runExe")
+    public CommandResult runExe(WineRunExeRequest command) {
+        return wineCommandExecutorService.runExe(new WineRunExeCommand(new WinePrefix(command.winePrefix()),
+                command.args(), command.getExeAbsolutePath()));
     }
 
 }

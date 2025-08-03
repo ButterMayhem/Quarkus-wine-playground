@@ -1,14 +1,12 @@
 package com.example.command.model.wine;
 
-import com.example.command.model.Command;
-
 import java.util.List;
 
-public class WineCommandTemplateInternal implements Command {
+public class WineCommandTemplate {
     private WinePrefix winePrefix;
     private List<String> args;
 
-    public WineCommandTemplateInternal(WinePrefix winePrefix, List<String> args) {
+    public WineCommandTemplate(WinePrefix winePrefix, List<String> args) {
         this.winePrefix = winePrefix;
         this.args = args;
     }
@@ -27,11 +25,6 @@ public class WineCommandTemplateInternal implements Command {
 
     public void setArgs(List<String> args) {
         this.args = args;
-    }
-
-    @Override
-    public String getResultCommand() {
-        return String.format("WINEPREFIX=%s wine wineboot --init", getWinePrefix());
     }
 }
 

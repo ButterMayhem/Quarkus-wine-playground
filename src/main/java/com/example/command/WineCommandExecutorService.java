@@ -3,6 +3,7 @@ package com.example.command;
 import com.example.command.db.WineEnvironmentEntity;
 import com.example.command.model.wine.CreateWineEnvironmentCommand;
 import com.example.command.model.wine.IsWinePresentCommand;
+import com.example.command.model.wine.WineRunExeCommand;
 import com.example.translation.TranslationPort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -52,5 +53,9 @@ public class WineCommandExecutorService {
 
     public CommandResult getWineVersion() {
         return commandExecutor.execute(new IsWinePresentCommand());
+    }
+
+    public CommandResult runExe(final WineRunExeCommand wineRunExeCommand) {
+        return commandExecutor.execute(wineRunExeCommand);
     }
 }
