@@ -11,9 +11,14 @@ import org.gnome.gio.Cancellable;
 import org.gnome.gio.File;
 import org.gnome.gtk.*;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 @ApplicationScoped
 @Startup
 public class MainWindow {
+    private final Logger logger = Logger.getLogger(MainWindow.class.getName());
+
     @ConfigProperty(name = "gui.skip", defaultValue = "true")
     boolean skipGui;
     @Inject
@@ -53,7 +58,7 @@ public class MainWindow {
                         System.out.println(result);
                         System.out.println(result.getPath());
                     } catch (GErrorException e) {
-                        throw new RuntimeException(e);
+                        logger.log(Level.WARNING, "Selecting directory for wine environment creation failed: {0}", e);
                     }
                     System.out.println("Finished callback");
                 });
