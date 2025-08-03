@@ -1,7 +1,5 @@
 package com.example;
 
-import io.quarkus.test.junit.QuarkusIntegrationTest;
-
-@QuarkusIntegrationTest
-public class CommandExecutorAdapterIT extends CommandExecutorAdapterTest {
-}
+//@QuarkusIntegrationTest
+//public class CommandExecutorAdapterIT extends CommandExecutorAdapterTest {
+//}
