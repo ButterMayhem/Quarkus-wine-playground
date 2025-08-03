@@ -3,7 +3,7 @@ package com.example.command.model.wine;
 import java.nio.file.Path;
 
 public class WinePrefix {
-    public static final String customPathSuffix = "/managedWineEnv";
+    public static final String customPathSuffix = "managedWineEnv";
     private final String winePrefix;
 
     public WinePrefix(String winePrefix) {
@@ -11,7 +11,7 @@ public class WinePrefix {
     }
 
     public Path getWinePrefixPath() {
-        return Path.of(winePrefix + customPathSuffix);
+        return Path.of(winePrefix).resolve(WinePrefix.customPathSuffix);
     }
 
     public Path getWinePrefixWithoutCustomSuffix() {
