@@ -22,7 +22,7 @@ public class WineCommandExecutorService {
     TranslationPort translationPort;
 
     public CommandResult executeCreateWineEnvironment(CreateWineEnvironmentCommand command) {
-        logger.info("Executing createEnvironment: " + command);
+        logger.info("Executing createEnvironment:");
         if (Files.notExists(command.getWinePrefix().getWinePrefixWithoutCustomSuffix())) {
             throw new RuntimeException(String.format("Directory %s does not exist", command.getWinePrefix()));
         }
