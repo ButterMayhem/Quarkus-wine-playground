@@ -42,6 +42,7 @@ public class GtkRunner {
 
     private void onWindowRemovedHandler(Window window) {
         if (window.equals(this.window)) {
+            app.quit();
             System.exit(0);
         }
     }
