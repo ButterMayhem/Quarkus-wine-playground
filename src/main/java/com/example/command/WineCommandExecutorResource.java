@@ -1,10 +1,10 @@
 package com.example.command;
 
-import com.example.command.model.WineCommandRequest;
 import com.example.command.model.wine.CreateWineEnvironmentCommand;
-import com.example.command.model.wine.WinePrefix;
 import com.example.command.model.wine.WineRunExeCommand;
-import com.example.command.model.wine.WineRunExeRequest;
+import com.example.command.model.wine.request.WineCommandRequest;
+import com.example.command.model.wine.request.WineRunExeRequest;
+import com.example.command.model.wine.template.WinePrefix;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;

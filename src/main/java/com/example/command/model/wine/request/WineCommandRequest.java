@@ -1,4 +1,4 @@
-package com.example.command.model;
+package com.example.command.model.wine.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

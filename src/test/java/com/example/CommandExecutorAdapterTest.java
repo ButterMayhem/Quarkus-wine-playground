@@ -1,8 +1,8 @@
 package com.example;
 
-import com.example.command.model.WineCommandRequest;
-import com.example.command.model.wine.WinePrefix;
-import com.example.command.model.wine.WineRunExeRequest;
+import com.example.command.model.wine.request.WineCommandRequest;
+import com.example.command.model.wine.request.WineRunExeRequest;
+import com.example.command.model.wine.template.WinePrefix;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import org.apache.commons.io.FileUtils;
@@ -39,7 +39,7 @@ public class CommandExecutorAdapterTest {
             assertTrue(Files.exists(pathToTempDir.resolve(WinePrefix.customPathSuffix)));
             assertTrue(Files.exists(pathToTempDir.resolve(WinePrefix.customPathSuffix, "drive_c")));
         } finally {
-            FileUtils.forceDelete(pathToTempDir.toFile());
+            FileUtils.deleteDirectory(pathToTempDir.toFile());
         }
     }
 
@@ -66,7 +66,7 @@ public class CommandExecutorAdapterTest {
                     pathToExe.toString());
             given().contentType(ContentType.JSON).body(command).when().post("/command/wine/runExe").then().statusCode(200).body("output", containsString("Hello, World!"));
         } finally {
-            FileUtils.forceDelete(pathToTempDir.toFile());
+            FileUtils.deleteDirectory(pathToTempDir.toFile());
         }
     }
 }

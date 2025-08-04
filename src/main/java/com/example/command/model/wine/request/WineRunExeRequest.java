@@ -1,6 +1,4 @@
-package com.example.command.model.wine;
-
-import com.example.command.model.WineCommandRequest;
+package com.example.command.model.wine.request;
 
 import java.util.List;
 

@@ -1,6 +1,6 @@
 package com.example;
 
-import com.example.command.model.wine.WinePrefix;
+import com.example.command.model.wine.template.WinePrefix;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;

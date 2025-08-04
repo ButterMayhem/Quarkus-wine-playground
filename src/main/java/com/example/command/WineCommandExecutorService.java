@@ -41,12 +41,23 @@ public class WineCommandExecutorService {
                     translationPort.translate("UnableToCreateDirectory") + command.getWinePrefix() + " " + e.getMessage());
         }
         final CommandResult result = commandExecutor.execute(command);
-        logger.info("Result of command: " + result);
+
+        logger.info("Result of createEnvironment command: " + result);
+
         if (result.exitCode() == 0) {
             logger.info("Persisting wineprefix: " + command.getWinePrefix());
             WineEnvironmentEntity wineEnvironmentEntity = new WineEnvironmentEntity();
             wineEnvironmentEntity.winePrefix = command.getWinePrefix().getWinePrefixPath().toString();
             WineEnvironmentEntity.persist(wineEnvironmentEntity);
+
+            try {
+                Files.createFile(command.getWinePrefix().getWinePrefixPath().resolve("myapp.lock"));
+            } catch (IOException e) {
+                logger.log(Level.WARNING, "Unable to create lock file: {0}, ex {1}",
+                        new Object[]{command.getWinePrefix(), e});
+                return new CommandResult(-1, "",
+                        translationPort.translate("UnableToCreateDirectory") + command.getWinePrefix() + " " + e.getMessage());
+            }
         }
         return commandExecutor.execute(command);
     }

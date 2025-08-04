@@ -1,4 +1,4 @@
-package com.example.command.model.wine;
+package com.example.command.model.wine.template;
 
 import java.util.List;
 

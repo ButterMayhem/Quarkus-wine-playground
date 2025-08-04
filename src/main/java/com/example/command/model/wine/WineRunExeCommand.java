@@ -1,6 +1,8 @@
 package com.example.command.model.wine;
 
 import com.example.command.model.Command;
+import com.example.command.model.wine.template.WineCommandTemplate;
+import com.example.command.model.wine.template.WinePrefix;
 
 import java.util.List;
 
