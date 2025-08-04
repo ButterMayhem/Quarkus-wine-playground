@@ -15,6 +15,8 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.UUID;
 
+import static com.example.command.CommandResult.RESPONSE_COMMAND_EXIT_CODE;
+import static com.example.command.CommandResult.RESPONSE_COMMAND_OUTPUT;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.equalTo;
@@ -34,7 +36,7 @@ public class CommandExecutorAdapterTest {
                             List.of());
 
             given().contentType(ContentType.JSON).body(command).when().post("/command/wine/createEnvironment").then()
-                    .statusCode(200).body("exitCode", equalTo(0));
+                    .statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
             assertTrue(Files.exists(pathToTempDir));
             assertTrue(Files.isDirectory(pathToTempDir));
             assertTrue(Files.exists(pathToTempDir.resolve(WinePrefix.customPathSuffix)));
@@ -47,7 +49,7 @@ public class CommandExecutorAdapterTest {
     @Test
     public void testIsWinePresentCommand() {
         given().contentType(ContentType.JSON).when().get("/command/wine/isWinePresent").then().statusCode(200).body(
-                "exitCode", equalTo(0));
+                RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
     }
 
     @Test
@@ -60,12 +62,12 @@ public class CommandExecutorAdapterTest {
 
             given().contentType(ContentType.JSON).body(createWineCommand).when().post("/command/wine" +
                             "/createEnvironment").then()
-                    .statusCode(200).body("exitCode", equalTo(0));
+                    .statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
             final Path pathToExe = Paths.get("testHelpers", "test.exe").toAbsolutePath();
 
             final WineRunExeRequest command = new WineRunExeRequest(pathToTempDir.toString(), List.of(),
                     pathToExe.toString());
-            given().contentType(ContentType.JSON).body(command).when().post("/command/wine/runExe").then().statusCode(200).body("output", containsString("Hello, World!"));
+            given().contentType(ContentType.JSON).body(command).when().post("/command/wine/runExe").then().statusCode(200).body(RESPONSE_COMMAND_OUTPUT, containsString("Hello, World!"));
         } finally {
             FileUtils.deleteDirectory(pathToTempDir.toFile());
         }
@@ -81,11 +83,11 @@ public class CommandExecutorAdapterTest {
                             List.of());
             given().contentType(ContentType.JSON).body(createWineEnvironmentCommand).when().post("/command/wine" +
                             "/createEnvironment").then()
-                    .statusCode(200).body("exitCode", equalTo(0));
+                    .statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
 
             WineCommandRequest wineCommandRequest = new WineCommandRequest(pathToTempDir.toString(), List.of());
             given().contentType(ContentType.JSON).body(wineCommandRequest).when().post("/command/wine" +
-                    "/deleteEnvironment").then().statusCode(200).body("exitCode", equalTo(0));
+                    "/deleteEnvironment").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
             assertFalse(Files.exists(pathToTempDir));
             // todo list all wine envs and ensure its not there
         } finally {
