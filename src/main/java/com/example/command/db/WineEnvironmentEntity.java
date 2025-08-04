@@ -9,7 +9,7 @@ import jakarta.persistence.Id;
 @Entity
 @Cacheable(value = false)
 public class WineEnvironmentEntity extends PanacheEntityBase {
-    @Column(length = 1024, unique = true)
+    @Column(length = 4096, unique = true)
     @Id
     public String winePrefix;
 }
