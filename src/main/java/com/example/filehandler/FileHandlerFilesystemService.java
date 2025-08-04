@@ -14,14 +14,24 @@ import java.nio.file.Path;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+
 @ApplicationScoped
 public class FileHandlerFilesystemService {
     @Inject
     CommandExecutor commandExecutor;
 
+    private static final FileHandler fileHandler = new FileHandler("com.example.myapp",
+            "curl http://localhost:8080/command/wine/runExe %U", "exe");
+
+    public static final Path DESKTOP_FILE_PATH = Path.of(String.format("%s/.local/share/applications/%s.desktop",
+            System.getProperty("user.home"), fileHandler.name()));
+
+    public static final Path MIME_PATH = Path.of(String.format("%s/.local/share/mime/application/%s-x-%s.xml",
+            System.getProperty("user.home"), fileHandler.name(), fileHandler.mimeType()));
+
     private final Logger logger = Logger.getLogger(FileHandlerFilesystemService.class.getName());
 
-    public CommandResult register(FileHandler fileHandler) {
+    public CommandResult register() {
         try {
             createDesktopFile(fileHandler);
             createMimeFile(fileHandler);
@@ -35,25 +45,18 @@ public class FileHandlerFilesystemService {
     }
 
     private void createDesktopFile(FileHandler fileHandler) throws IOException {
-        createFileInHomeDirectory(String.format("/.local/share/applications/%s" +
-                ".desktop", fileHandler.name()), "[Desktop Entry]\n" +
+        Files.write(DESKTOP_FILE_PATH, ("[Desktop Entry]\n" +
                 "Version=1.0\n" +
                 "Name=" + fileHandler.name() + "\n" +
                 "Exec=" + fileHandler.execCommand() + " %f\n" +
                 "Type=Application\n" +
-                "MimeType=" + fileHandler.mimeType() + ";\n");
+                "MimeType=" + fileHandler.mimeType() + ";\n").getBytes());
     }
 
-    private void createFileInHomeDirectory(String fileHandler, String content) throws IOException {
-        Path desktopFilePath = Path.of(System.getProperty("user.home")).resolve(fileHandler);
-        Files.createFile(desktopFilePath);
-        Files.write(desktopFilePath, content.getBytes());
-        logger.log(Level.INFO, "Created desktop file {0} with content {1}", new Object[]{desktopFilePath, content});
-    }
+
 
     private void createMimeFile(FileHandler fileHandler) throws IOException {
-        createFileInHomeDirectory(String.format("/.local/share/mime/application/%s-x-%s" +
-                ".xml", fileHandler.name(), fileHandler.mimeType()), String.format("""
+        Files.write(MIME_PATH, String.format("""
                 "<?xml version=\\"1.0\\" encoding=\\"UTF-8\\"?>\\n" +
                                          "<mime-info xmlns=\\"http://www.freedesktop.org/standards/shared-mime-info\\">\\n" +
                                          "    <mime-type type=\\"application/x-%s\\">\\n" +
@@ -61,7 +64,7 @@ public class FileHandlerFilesystemService {
                                          "        <glob pattern=\\"*.%s\\"/>\\n" +
                                          "    </mime-type>\\n" +
                                          "</mime-info>\\n"
-                """, fileHandler.mimeType(), fileHandler.name(), fileHandler.mimeType()));
+                """, fileHandler.mimeType(), fileHandler.name(), fileHandler.mimeType()).getBytes());
     }
 
     private void updateMimeDatabase() throws IOException {

@@ -1,7 +1,6 @@
 package com.example.filehandler;
 
 import com.example.command.CommandResult;
-import com.example.filehandler.model.FileHandler;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -20,7 +19,6 @@ public class FileHandlerFilesystemResource {
     @Path("registerMime")
     public CommandResult execute() {
         // todo Open GUI so user can select wine prefix
-        return fileHandlerFilesystemService.register(new FileHandler("com.example.myapp",
-                "curl http://localhost:8080/command/wine/runExe %U", "exe"));
+        return fileHandlerFilesystemService.register();
     }
 }
