@@ -2,11 +2,11 @@ package com.example.command.model.wine.template;
 
 import java.util.List;
 
-public class WineCommandTemplate {
+public class WineCommandTemplateInternal {
     private WinePrefix winePrefix;
     private List<String> args;
 
-    public WineCommandTemplate(WinePrefix winePrefix, List<String> args) {
+    public WineCommandTemplateInternal(WinePrefix winePrefix, List<String> args) {
         this.winePrefix = winePrefix;
         this.args = args;
     }

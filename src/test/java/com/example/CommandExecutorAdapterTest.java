@@ -18,6 +18,7 @@ import java.util.UUID;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.equalTo;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
@@ -65,6 +66,28 @@ public class CommandExecutorAdapterTest {
             final WineRunExeRequest command = new WineRunExeRequest(pathToTempDir.toString(), List.of(),
                     pathToExe.toString());
             given().contentType(ContentType.JSON).body(command).when().post("/command/wine/runExe").then().statusCode(200).body("output", containsString("Hello, World!"));
+        } finally {
+            FileUtils.deleteDirectory(pathToTempDir.toFile());
+        }
+    }
+
+    @Test
+    public void testCreateAndDeleteWineEnvironment() throws IOException {
+        Path pathToTempDir = Files.createTempDirectory(UUID.randomUUID().toString());
+        try {
+
+            WineCommandRequest createWineEnvironmentCommand =
+                    new WineCommandRequest(pathToTempDir.toString(),
+                            List.of());
+            given().contentType(ContentType.JSON).body(createWineEnvironmentCommand).when().post("/command/wine" +
+                            "/createEnvironment").then()
+                    .statusCode(200).body("exitCode", equalTo(0));
+
+            WineCommandRequest wineCommandRequest = new WineCommandRequest(pathToTempDir.toString(), List.of());
+            given().contentType(ContentType.JSON).body(wineCommandRequest).when().post("/command/wine" +
+                    "/deleteEnvironment").then().statusCode(200).body("exitCode", equalTo(0));
+            assertFalse(Files.exists(pathToTempDir));
+            // todo list all wine envs and ensure its not there
         } finally {
             FileUtils.deleteDirectory(pathToTempDir.toFile());
         }

@@ -1,12 +1,14 @@
 package com.example.command;
 
 import com.example.command.db.WineEnvironmentEntity;
-import com.example.command.model.wine.CreateWineEnvironmentCommand;
+import com.example.command.model.wine.CreateWineEnvironmentCommandInternal;
 import com.example.command.model.wine.IsWinePresentCommand;
-import com.example.command.model.wine.WineRunExeCommand;
+import com.example.command.model.wine.WineRunExeCommandInternal;
+import com.example.command.model.wine.template.WineCommandTemplateInternal;
 import com.example.translation.TranslationPort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import org.apache.commons.io.FileUtils;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -22,7 +24,7 @@ public class WineCommandExecutorService {
     @Inject
     TranslationPort translationPort;
 
-    public CommandResult executeCreateWineEnvironment(CreateWineEnvironmentCommand command) {
+    public CommandResult executeCreateWineEnvironment(CreateWineEnvironmentCommandInternal command) {
         logger.info("Executing createEnvironment:");
         if (Files.notExists(command.getWinePrefix().getWinePrefixWithoutCustomSuffix())) {
             throw new RuntimeException(String.format("Directory %s does not exist", command.getWinePrefix()));
@@ -66,7 +68,27 @@ public class WineCommandExecutorService {
         return commandExecutor.execute(new IsWinePresentCommand());
     }
 
-    public CommandResult runExe(final WineRunExeCommand wineRunExeCommand) {
+    public CommandResult runExe(final WineRunExeCommandInternal wineRunExeCommand) {
         return commandExecutor.execute(wineRunExeCommand);
+    }
+
+    public CommandResult deleteWineEnvironment(WineCommandTemplateInternal command) {
+        final WineEnvironmentEntity wineEnvironmentEntity =
+                WineEnvironmentEntity.findById(command.getWinePrefix().getWinePrefixPath().toString());
+
+        if (!Files.exists(command.getWinePrefix().getWinePrefixPath()) || wineEnvironmentEntity == null) {
+            logger.log(Level.WARNING, "WineEnvironmentEntity or folder does not exist: " + command.getWinePrefix());
+            return new CommandResult(-1, "",
+                    translationPort.translate("NoSuchWineEnvironmentExists") + command.getWinePrefix());
+        }
+
+        try {
+            FileUtils.deleteDirectory(command.getWinePrefix().getWinePrefixWithoutCustomSuffix().toFile());
+        } catch (IOException e) {
+            logger.log(Level.WARNING, "Unable to delete directory: " + command.getWinePrefix(), e);
+            return new CommandResult(-1, "",
+                    translationPort.translate("WineEnvironmentDeletionFailed") + command.getWinePrefix());
+        }
+        return new CommandResult(0, "WineEnvironmentSuccessfullyDeleted", "");
     }
 }
