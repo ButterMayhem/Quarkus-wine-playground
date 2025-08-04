@@ -1,6 +1,6 @@
 package com.example;
 
-import com.example.filehandler.FileHandlerFilesystemService;
+import com.example.filehandler.FileHandlerPathConstants;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.Test;
 
@@ -17,25 +17,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class FileHandlerFilesystemServiceTest {
     @Test
     public void testFileHandlerFilesystemService__FilesDontExist() throws IOException {
-        Files.deleteIfExists(FileHandlerFilesystemService.DESKTOP_FILE_PATH);
-        Files.deleteIfExists(FileHandlerFilesystemService.MIME_PATH);
+        Files.deleteIfExists(FileHandlerPathConstants.APP_OS_REGISTRATION_DESKTOP_FILE_PATH);
+        Files.deleteIfExists(FileHandlerPathConstants.APP_OS_REGISTRATION_MIME_PATH);
 
         when().get("filehandler/registerMime").then().body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
 
-        assertTrue(Files.exists(FileHandlerFilesystemService.DESKTOP_FILE_PATH));
-        assertTrue(Files.exists(FileHandlerFilesystemService.MIME_PATH));
+        assertTrue(Files.exists(FileHandlerPathConstants.APP_OS_REGISTRATION_DESKTOP_FILE_PATH));
+        assertTrue(Files.exists(FileHandlerPathConstants.APP_OS_REGISTRATION_MIME_PATH));
     }
 
 
     @Test
     public void testFileHandlerFilesystem__FilesAlreadyExist() throws IOException {
-        createFileIfFileDoesNotExist(FileHandlerFilesystemService.DESKTOP_FILE_PATH);
+        createFileIfFileDoesNotExist(FileHandlerPathConstants.APP_OS_REGISTRATION_DESKTOP_FILE_PATH);
 
-        createFileIfFileDoesNotExist(FileHandlerFilesystemService.MIME_PATH);
+        createFileIfFileDoesNotExist(FileHandlerPathConstants.APP_OS_REGISTRATION_MIME_PATH);
 
         when().get("filehandler/registerMime").then().body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
-        assertTrue(Files.exists(FileHandlerFilesystemService.DESKTOP_FILE_PATH));
-        assertTrue(Files.exists(FileHandlerFilesystemService.MIME_PATH));
+        assertTrue(Files.exists(FileHandlerPathConstants.APP_OS_REGISTRATION_DESKTOP_FILE_PATH));
+        assertTrue(Files.exists(FileHandlerPathConstants.APP_OS_REGISTRATION_MIME_PATH));
     }
 
     private static void createFileIfFileDoesNotExist(Path path) throws IOException {

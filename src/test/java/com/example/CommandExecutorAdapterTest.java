@@ -41,6 +41,7 @@ public class CommandExecutorAdapterTest {
             assertTrue(Files.isDirectory(pathToTempDir));
             assertTrue(Files.exists(pathToTempDir.resolve(WinePrefix.customPathSuffix)));
             assertTrue(Files.exists(pathToTempDir.resolve(WinePrefix.customPathSuffix, "drive_c")));
+            // todo ensure wineprefix exists in DB
         } finally {
             FileUtils.deleteDirectory(pathToTempDir.toFile());
         }
