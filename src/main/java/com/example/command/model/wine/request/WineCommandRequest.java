@@ -3,40 +3,29 @@ package com.example.command.model.wine.request;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
-import java.util.List;
 import java.util.Objects;
 
 public class WineCommandRequest implements Serializable {
     @JsonProperty
     private final String winePrefix;
-    @JsonProperty
-    private final List<String> args;
 
-    public WineCommandRequest(String winePrefix, List<String> args) {
+    public WineCommandRequest(String winePrefix) {
         this.winePrefix = winePrefix;
-        this.args = args;
     }
 
     public String winePrefix() {
         return winePrefix;
     }
 
-    public List<String> args() {
-        return args;
-    }
-
     @Override
-    public boolean equals(Object obj) {
-        if (obj == this) return true;
-        if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (WineCommandRequest) obj;
-        return Objects.equals(this.winePrefix, that.winePrefix) &&
-                Objects.equals(this.args, that.args);
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        WineCommandRequest that = (WineCommandRequest) o;
+        return Objects.equals(winePrefix, that.winePrefix);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(winePrefix, args);
+        return Objects.hashCode(winePrefix);
     }
-
 }

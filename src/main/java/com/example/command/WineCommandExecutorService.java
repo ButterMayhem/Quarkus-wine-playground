@@ -4,7 +4,9 @@ import com.example.command.db.WineEnvironmentEntity;
 import com.example.command.model.wine.CreateWineEnvironmentCommandInternal;
 import com.example.command.model.wine.IsWinePresentCommand;
 import com.example.command.model.wine.WineRunExeCommandInternal;
+import com.example.command.model.wine.request.WineAddDllOverrideRequest;
 import com.example.command.model.wine.template.WineCommandTemplateInternal;
+import com.example.command.model.wine.template.WinePrefix;
 import com.example.translation.TranslationPort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -90,5 +92,13 @@ public class WineCommandExecutorService {
                     translationPort.translate("WineEnvironmentDeletionFailed") + command.getWinePrefix());
         }
         return new CommandResult(0, "WineEnvironmentSuccessfullyDeleted", "");
+    }
+
+    public CommandResult addDllOverride(WineAddDllOverrideRequest command) {
+        WineEnvironmentEntity wineEnvironmentEntity =
+                WineEnvironmentEntity.findById(new WinePrefix(command.winePrefix()).getWinePrefixPath().toString());
+        wineEnvironmentEntity.dllOverrides.add(command.getDllOverride());
+        wineEnvironmentEntity.persist();
+        return new CommandResult(0, "WineDllOverrideAdded", "");
     }
 }

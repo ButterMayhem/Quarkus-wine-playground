@@ -1,11 +1,14 @@
 package com.example;
 
+import com.example.command.model.wine.request.WineAddDllOverrideRequest;
 import com.example.command.model.wine.request.WineCommandRequest;
 import com.example.command.model.wine.request.WineRunExeRequest;
 import com.example.command.model.wine.template.WinePrefix;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import org.apache.commons.io.FileUtils;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -26,25 +29,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @QuarkusTest
 public class CommandExecutorAdapterTest {
 
+    private Path tempDirectory;
+
+    @BeforeEach
+    public void setup() throws IOException {
+        tempDirectory = Files.createTempDirectory(UUID.randomUUID().toString());
+    }
+
+    @AfterEach
+    public void tearDown() throws IOException {
+        FileUtils.deleteDirectory(tempDirectory.toFile());
+    }
+
     @Test
     public void testCreateWineEnvironment() throws Exception {
-        Path pathToTempDir = Files.createTempDirectory(UUID.randomUUID().toString());
-        try {
-
-            WineCommandRequest command =
-                    new WineCommandRequest(pathToTempDir.toString(),
-                            List.of());
-
-            given().contentType(ContentType.JSON).body(command).when().post("/command/wine/createEnvironment").then()
-                    .statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
-            assertTrue(Files.exists(pathToTempDir));
-            assertTrue(Files.isDirectory(pathToTempDir));
-            assertTrue(Files.exists(pathToTempDir.resolve(WinePrefix.customPathSuffix)));
-            assertTrue(Files.exists(pathToTempDir.resolve(WinePrefix.customPathSuffix, "drive_c")));
-            // todo ensure wineprefix exists in DB
-        } finally {
-            FileUtils.deleteDirectory(pathToTempDir.toFile());
-        }
+        createWineEnvironment();
     }
 
     @Test
@@ -55,44 +54,68 @@ public class CommandExecutorAdapterTest {
 
     @Test
     public void testRunExeWithWine() throws IOException {
-        Path pathToTempDir = Files.createTempDirectory(UUID.randomUUID().toString());
         try {
             WineCommandRequest createWineCommand =
-                    new WineCommandRequest(pathToTempDir.toString(),
-                            List.of());
+                    new WineCommandRequest(tempDirectory.toString()
+                    );
 
             given().contentType(ContentType.JSON).body(createWineCommand).when().post("/command/wine" +
                             "/createEnvironment").then()
                     .statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
             final Path pathToExe = Paths.get("testHelpers", "test.exe").toAbsolutePath();
 
-            final WineRunExeRequest command = new WineRunExeRequest(pathToTempDir.toString(), List.of(),
+            final WineRunExeRequest command = new WineRunExeRequest(tempDirectory.toString(), List.of(),
                     pathToExe.toString());
             given().contentType(ContentType.JSON).body(command).when().post("/command/wine/runExe").then().statusCode(200).body(RESPONSE_COMMAND_OUTPUT, containsString("Hello, World!"));
         } finally {
-            FileUtils.deleteDirectory(pathToTempDir.toFile());
+            FileUtils.deleteDirectory(tempDirectory.toFile());
         }
     }
 
     @Test
+    public void testAddDllOverride() throws IOException {
+        final WineCommandRequest wineCommandRequest = createWineEnvironment();
+        String sampleDllOverride = "icu.dll=n";
+        final WineAddDllOverrideRequest request = new WineAddDllOverrideRequest(wineCommandRequest.winePrefix(),
+                sampleDllOverride);
+
+        given().contentType(ContentType.JSON).body(request).when().post("/command/wine/addDllOverride").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
+        // Todo ensure data exists in db
+    }
+
+    private WineCommandRequest createWineEnvironment() {
+        WineCommandRequest command =
+                new WineCommandRequest(tempDirectory.toString()
+                );
+
+        given().contentType(ContentType.JSON).body(command).when().post("/command/wine/createEnvironment").then()
+                .statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
+        assertTrue(Files.exists(tempDirectory));
+        assertTrue(Files.isDirectory(tempDirectory));
+        assertTrue(Files.exists(tempDirectory.resolve(WinePrefix.customPathSuffix)));
+        assertTrue(Files.exists(tempDirectory.resolve(WinePrefix.customPathSuffix, "drive_c")));
+        // todo ensure wineprefix exists in DB
+        return command;
+    }
+
+    @Test
     public void testCreateAndDeleteWineEnvironment() throws IOException {
-        Path pathToTempDir = Files.createTempDirectory(UUID.randomUUID().toString());
         try {
 
             WineCommandRequest createWineEnvironmentCommand =
-                    new WineCommandRequest(pathToTempDir.toString(),
-                            List.of());
+                    new WineCommandRequest(tempDirectory.toString()
+                    );
             given().contentType(ContentType.JSON).body(createWineEnvironmentCommand).when().post("/command/wine" +
                             "/createEnvironment").then()
                     .statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
 
-            WineCommandRequest wineCommandRequest = new WineCommandRequest(pathToTempDir.toString(), List.of());
+            WineCommandRequest wineCommandRequest = new WineCommandRequest(tempDirectory.toString());
             given().contentType(ContentType.JSON).body(wineCommandRequest).when().post("/command/wine" +
                     "/deleteEnvironment").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
-            assertFalse(Files.exists(pathToTempDir));
+            assertFalse(Files.exists(tempDirectory));
             // todo list all wine envs and ensure its not there
         } finally {
-            FileUtils.deleteDirectory(pathToTempDir.toFile());
+            FileUtils.deleteDirectory(tempDirectory.toFile());
         }
     }
 }

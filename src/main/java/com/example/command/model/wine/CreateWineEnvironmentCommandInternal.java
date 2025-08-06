@@ -4,11 +4,9 @@ import com.example.command.model.Command;
 import com.example.command.model.wine.template.WineCommandTemplateInternal;
 import com.example.command.model.wine.template.WinePrefix;
 
-import java.util.List;
-
 public class CreateWineEnvironmentCommandInternal extends WineCommandTemplateInternal implements Command {
-    public CreateWineEnvironmentCommandInternal(WinePrefix winePrefix, List<String> args) {
-        super(winePrefix, args);
+    public CreateWineEnvironmentCommandInternal(WinePrefix winePrefix) {
+        super(winePrefix);
     }
 
     @Override

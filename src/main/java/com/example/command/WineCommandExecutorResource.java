@@ -2,6 +2,7 @@ package com.example.command;
 
 import com.example.command.model.wine.CreateWineEnvironmentCommandInternal;
 import com.example.command.model.wine.WineRunExeCommandInternal;
+import com.example.command.model.wine.request.WineAddDllOverrideRequest;
 import com.example.command.model.wine.request.WineCommandRequest;
 import com.example.command.model.wine.request.WineRunExeRequest;
 import com.example.command.model.wine.template.WineCommandTemplateInternal;
@@ -32,23 +33,27 @@ public class WineCommandExecutorResource {
     @Path("createEnvironment")
     @Transactional
     public CommandResult createEnvironment(WineCommandRequest command) {
-        return wineCommandExecutorService.executeCreateWineEnvironment(new CreateWineEnvironmentCommandInternal(new WinePrefix(command.winePrefix()),
-                command.args()));
+        return wineCommandExecutorService.executeCreateWineEnvironment(new CreateWineEnvironmentCommandInternal(new WinePrefix(command.winePrefix())));
     }
 
     @POST
     @Path("runExe")
     public CommandResult runExe(WineRunExeRequest command) {
         return wineCommandExecutorService.runExe(new WineRunExeCommandInternal(new WinePrefix(command.winePrefix()),
-                command.args(), command.getExeAbsolutePath()));
+                command.getExeAbsolutePath()));
+    }
+
+    @POST
+    @Path("addDllOverride")
+    public CommandResult addDllOverride(WineAddDllOverrideRequest command) {
+        return wineCommandExecutorService.addDllOverride(command);
     }
 
     @POST
     @Path("deleteEnvironment")
     @Transactional
     public CommandResult deleteEnvironment(WineCommandRequest command) {
-        return wineCommandExecutorService.deleteWineEnvironment(new WineCommandTemplateInternal(new WinePrefix(command.winePrefix()),
-                command.args()));
+        return wineCommandExecutorService.deleteWineEnvironment(new WineCommandTemplateInternal(new WinePrefix(command.winePrefix())));
     }
 
 }

@@ -6,7 +6,7 @@ public class WineRunExeRequest extends WineCommandRequest {
     private String exeAbsolutePath;
 
     public WineRunExeRequest(String winePrefix, List<String> args, String exeAbsolutePath) {
-        super(winePrefix, args);
+        super(winePrefix);
         this.exeAbsolutePath = exeAbsolutePath;
     }
 
