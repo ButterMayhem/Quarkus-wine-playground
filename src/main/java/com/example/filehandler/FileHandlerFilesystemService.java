@@ -5,6 +5,7 @@ import com.example.command.CommandResult;
 import com.example.command.model.filehandling.SetDefaultApplicationCommand;
 import com.example.command.model.filehandling.UpdateMimeDatabaseCommand;
 import com.example.filehandler.model.FileHandler;
+import com.example.filehandler.model.runner.ProtonGeRunner;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
@@ -18,8 +19,12 @@ import java.util.logging.Logger;
 public class FileHandlerFilesystemService {
     @Inject
     CommandExecutor commandExecutor;
+    @Inject
+    ProtonGeRunner protonGeRunner;
+
 
     private final Logger logger = Logger.getLogger(FileHandlerFilesystemService.class.getName());
+
 
     public CommandResult register() {
         try {
@@ -34,6 +39,10 @@ public class FileHandlerFilesystemService {
         }
     }
 
+
+    public CommandResult downloadLatestProtonGE() {
+        return protonGeRunner.downloadLatestRunner();
+    }
     private void createDesktopFile(FileHandler fileHandler) throws IOException {
         Files.write(FileHandlerPathConstants.APP_OS_REGISTRATION_DESKTOP_FILE_PATH, ("[Desktop Entry]\n" +
                 "Version=1.0\n" +
@@ -42,7 +51,6 @@ public class FileHandlerFilesystemService {
                 "Type=Application\n" +
                 "MimeType=" + fileHandler.mimeType() + ";\n").getBytes());
     }
-
 
 
     private void createMimeFile(FileHandler fileHandler) throws IOException {

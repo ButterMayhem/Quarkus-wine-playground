@@ -21,4 +21,10 @@ public class FileHandlerFilesystemResource {
         // todo Open GUI so user can select wine prefix
         return fileHandlerFilesystemService.register();
     }
+
+    @GET
+    @Path("latestProtonGE")
+    public CommandResult downloadLatestProtonGE() {
+        return fileHandlerFilesystemService.downloadLatestProtonGE();
+    }
 }
