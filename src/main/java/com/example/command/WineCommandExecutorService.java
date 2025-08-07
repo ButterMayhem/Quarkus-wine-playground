@@ -31,13 +31,15 @@ public class WineCommandExecutorService {
         this.translationPort = translationPort;
     }
 
+
     public CommandResult executeCreateWineEnvironment(CreateWineEnvironmentCommandInternal command) {
         logger.info("Executing createEnvironment:");
+
         if (Files.notExists(command.getWinePrefix().getWinePrefixWithoutCustomSuffix())) {
             throw new RuntimeException(String.format("Directory %s does not exist", command.getWinePrefix()));
         }
 
-        if (WineEnvironmentEntity.findById(command.getWinePrefix().getWinePrefixPath().toString()) != null) {
+        if (WineEnvironmentEntity.findById(command.getWinePrefix().getWinePrefixPath().toString()) != null || Files.exists(command.getWinePrefix().getWinePrefixPath())) {
             logger.info("WineEnvironmentEntity already exists with prefix: " + command.getWinePrefix());
             return new CommandResult(-1, "",
                     translationPort.translate("WineEnvironmentExistsAlready") + command.getWinePrefix());
@@ -68,7 +70,7 @@ public class WineCommandExecutorService {
                         translationPort.translate("UnableToCreateDirectory") + command.getWinePrefix() + " " + e.getMessage());
             }
         }
-        return commandExecutor.execute(command);
+        return new CommandResult(0, translationPort.translate("WineEnvironmentCreated"), "");
     }
 
     public CommandResult getWineVersion() {

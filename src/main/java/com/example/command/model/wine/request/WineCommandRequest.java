@@ -9,6 +9,10 @@ public class WineCommandRequest implements Serializable {
     @JsonProperty
     private final String winePrefix;
 
+    public WineCommandRequest() {
+        this.winePrefix = "";
+    }
+
     public WineCommandRequest(String winePrefix) {
         this.winePrefix = winePrefix;
     }
