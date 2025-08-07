@@ -17,14 +17,18 @@ import java.util.logging.Logger;
 
 @ApplicationScoped
 public class FileHandlerFilesystemService {
-    @Inject
     CommandExecutor commandExecutor;
-    @Inject
+
     ProtonGeRunner protonGeRunner;
 
 
     private final Logger logger = Logger.getLogger(FileHandlerFilesystemService.class.getName());
 
+    @Inject
+    public FileHandlerFilesystemService(CommandExecutor commandExecutor, ProtonGeRunner protonGeRunner) {
+        this.commandExecutor = commandExecutor;
+        this.protonGeRunner = protonGeRunner;
+    }
 
     public CommandResult register() {
         try {

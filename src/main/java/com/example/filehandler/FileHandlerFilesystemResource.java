@@ -12,8 +12,13 @@ import jakarta.ws.rs.core.MediaType;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class FileHandlerFilesystemResource {
-    @Inject
+
     FileHandlerFilesystemService fileHandlerFilesystemService;
+
+    @Inject
+    public FileHandlerFilesystemResource(FileHandlerFilesystemService fileHandlerFilesystemService) {
+        this.fileHandlerFilesystemService = fileHandlerFilesystemService;
+    }
 
     @GET
     @Path("registerMime")

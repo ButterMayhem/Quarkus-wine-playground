@@ -9,11 +9,15 @@ import java.util.Locale;
 
 @Path("translation")
 public class TranslationResource {
-    @Inject
     TranslationService translationService;
 
-    @Inject
+
     LocaleConfig localeConfig;
+    @Inject
+    public TranslationResource(TranslationService translationService, LocaleConfig localeConfig) {
+        this.translationService = translationService;
+        this.localeConfig = localeConfig;
+    }
 
     @GET
     @Produces(MediaType.TEXT_PLAIN)

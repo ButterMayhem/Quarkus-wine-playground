@@ -8,8 +8,13 @@ import java.util.ResourceBundle;
 
 @ApplicationScoped
 public class TranslationService implements TranslationPort {
-    @Inject
+
     LocaleConfig localeConfig;
+
+    @Inject
+    public TranslationService(LocaleConfig localeConfig) {
+        this.localeConfig = localeConfig;
+    }
 
     @Override
     public String translate(String key) {

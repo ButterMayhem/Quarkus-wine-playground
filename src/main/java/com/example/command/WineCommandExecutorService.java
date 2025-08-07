@@ -20,11 +20,16 @@ import java.util.logging.Logger;
 @ApplicationScoped
 public class WineCommandExecutorService {
     private final Logger logger = Logger.getLogger(WineCommandExecutorService.class.getName());
-    @Inject
+
     CommandExecutor commandExecutor;
 
-    @Inject
     TranslationPort translationPort;
+
+    @Inject
+    public WineCommandExecutorService(CommandExecutor commandExecutor, TranslationPort translationPort) {
+        this.commandExecutor = commandExecutor;
+        this.translationPort = translationPort;
+    }
 
     public CommandResult executeCreateWineEnvironment(CreateWineEnvironmentCommandInternal command) {
         logger.info("Executing createEnvironment:");

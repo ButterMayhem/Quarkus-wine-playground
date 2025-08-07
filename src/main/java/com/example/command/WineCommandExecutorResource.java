@@ -20,8 +20,12 @@ import java.util.logging.Logger;
 public class WineCommandExecutorResource {
     private final Logger logger = Logger.getLogger(WineCommandExecutorResource.class.getName());
 
-    @Inject
     WineCommandExecutorService wineCommandExecutorService;
+
+    @Inject
+    public WineCommandExecutorResource(WineCommandExecutorService wineCommandExecutorService) {
+        this.wineCommandExecutorService = wineCommandExecutorService;
+    }
 
     @GET
     @Path("isWinePresent")
@@ -45,6 +49,7 @@ public class WineCommandExecutorResource {
 
     @POST
     @Path("addDllOverride")
+    @Transactional
     public CommandResult addDllOverride(WineAddDllOverrideRequest command) {
         return wineCommandExecutorService.addDllOverride(command);
     }

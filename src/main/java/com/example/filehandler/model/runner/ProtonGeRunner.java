@@ -18,8 +18,13 @@ public class ProtonGeRunner implements RunnerPort {
     private static final URI LATEST_PROTON_GE_URL =
             URI.create("https://api.github.com/repos/GloriousEggroll/proton-ge-custom/releases/latest");
 
-    @Inject
+
     RunnerDownloader runnerDownloader;
+
+    @Inject
+    public ProtonGeRunner(RunnerDownloader runnerDownloader) {
+        this.runnerDownloader = runnerDownloader;
+    }
 
     @Override
     public CommandResult downloadLatestRunner() {

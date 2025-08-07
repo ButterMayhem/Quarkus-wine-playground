@@ -21,10 +21,15 @@ public class MainWindow {
 
     @ConfigProperty(name = "gui.skip", defaultValue = "true")
     boolean skipGui;
-    @Inject
     Application application;
-    @Inject
+
     WineCommandExecutorService wineCommandExecutorService;
+
+    @Inject
+    public MainWindow(Application application, WineCommandExecutorService wineCommandExecutorService) {
+        this.application = application;
+        this.wineCommandExecutorService = wineCommandExecutorService;
+    }
 
     @PostConstruct
     public void showHelloWorld() {
