@@ -13,5 +13,6 @@ public class WineEnvironmentEntity extends PanacheEntityBase {
     public String winePrefix;
 
     @ElementCollection(fetch = FetchType.EAGER)
+    @Column(length = 4096)
     public List<String> dllOverrides;
 }
