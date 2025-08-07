@@ -1,5 +1,6 @@
 package com.example;
 
+import com.example.command.db.WineEnvironmentEntity;
 import com.example.command.model.wine.request.WineAddDllOverrideRequest;
 import com.example.command.model.wine.request.WineCommandRequest;
 import com.example.command.model.wine.request.WineRunExeRequest;
@@ -23,8 +24,7 @@ import static com.example.command.CommandResult.RESPONSE_COMMAND_OUTPUT;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.equalTo;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @QuarkusTest
 public class CommandExecutorAdapterTest {
@@ -44,6 +44,10 @@ public class CommandExecutorAdapterTest {
     @Test
     public void testCreateWineEnvironment() throws Exception {
         createWineEnvironment();
+        final WineEnvironmentEntity dbResult =
+                WineEnvironmentEntity.findById(new WinePrefix(tempDirectory.toString()).toString());
+        assertNotNull(dbResult);
+        assertEquals(dbResult.winePrefix, new WinePrefix(tempDirectory.toString()).toString());
     }
 
     @Test
@@ -73,14 +77,17 @@ public class CommandExecutorAdapterTest {
     }
 
     @Test
-    public void testAddDllOverride() throws IOException {
+    public void testAddDllOverride() {
         final WineCommandRequest wineCommandRequest = createWineEnvironment();
         String sampleDllOverride = "icu.dll=n";
         final WineAddDllOverrideRequest request = new WineAddDllOverrideRequest(wineCommandRequest.winePrefix(),
                 sampleDllOverride);
 
         given().contentType(ContentType.JSON).body(request).when().post("/command/wine/addDllOverride").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
-        // Todo ensure data exists in db
+        final WineEnvironmentEntity dbResult =
+                WineEnvironmentEntity.findById(new WinePrefix(tempDirectory.toString()).toString());
+        assertEquals(1, dbResult.dllOverrides.size());
+        assertTrue(dbResult.dllOverrides.getFirst().contains(sampleDllOverride));
     }
 
     private WineCommandRequest createWineEnvironment() {
@@ -94,7 +101,6 @@ public class CommandExecutorAdapterTest {
         assertTrue(Files.isDirectory(tempDirectory));
         assertTrue(Files.exists(tempDirectory.resolve(WinePrefix.customPathSuffix)));
         assertTrue(Files.exists(tempDirectory.resolve(WinePrefix.customPathSuffix, "drive_c")));
-        // todo ensure wineprefix exists in DB
         return command;
     }
 

@@ -103,7 +103,6 @@ public class WineCommandExecutorService {
         WineEnvironmentEntity wineEnvironmentEntity =
                 WineEnvironmentEntity.findById(new WinePrefix(command.winePrefix()).getWinePrefixPath().toString());
         wineEnvironmentEntity.dllOverrides.add(command.getDllOverride());
-        wineEnvironmentEntity.persist();
         return new CommandResult(0, "WineDllOverrideAdded", "");
     }
 }
