@@ -1,4 +1,4 @@
-package com.example.command.db;
+package com.example.db;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.*;
@@ -9,10 +9,10 @@ import java.util.List;
 @Cacheable(value = false)
 public class WineEnvironmentEntity extends PanacheEntityBase {
     @Column(length = 4096, unique = true)
-    @Id
     public String winePrefix;
 
-    @Column(length = 4096, unique = true)
+    @Id
+    @Column(unique = true)
     public String wineEnvironmentName;
 
     @ElementCollection(fetch = FetchType.EAGER)
