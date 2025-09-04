@@ -82,10 +82,6 @@ public class TestController implements Initializable {
             res.ifPresent(arr -> {
                 commandExecutorResource.createEnvironment(new WineCommandRequest(arr[0], arr[1]));
             });
-//            dialog.setTitle(translationService.translate("AddWineEnvironment"));
-//            dialog.setHeaderText(null);
-//            dialog.setContentText(translationService.translate("SpecifyNameOfWineEnvironment"));
-//            Optional<String> result = dialog.showAndWait();
         });
         ObservableList<String> observableList = FXCollections.observableArrayList();
         observableList.addAll(wineEnvironmentResource.get().stream().map(v -> v.wineEnvironmentName).toList());
