@@ -1,7 +1,7 @@
 package com.example;
 
-import com.example.filehandler.FileHandlerPathConstants;
-import com.example.filehandler.model.RunnerDownloader;
+import com.example.backend.filehandler.FileHandlerPathConstants;
+import com.example.backend.filehandler.model.RunnerDownloader;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
@@ -11,7 +11,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import static com.example.command.CommandResult.RESPONSE_COMMAND_EXIT_CODE;
+import static com.example.backend.command.CommandResult.RESPONSE_COMMAND_EXIT_CODE;
 import static io.restassured.RestAssured.when;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertTrue;

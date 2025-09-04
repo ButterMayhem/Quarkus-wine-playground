@@ -1,6 +1,6 @@
 package com.example;
 
-import com.example.filehandler.model.RunnerDownloader;
+import com.example.backend.filehandler.model.RunnerDownloader;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;

@@ -1,6 +1,6 @@
 package com.example;
 
-import com.example.command.model.wine.template.WinePrefix;
+import com.example.backend.command.model.wine.template.WinePrefix;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
@@ -11,7 +11,7 @@ public class WinePrefixTest {
     @Test
     public void testWinePrefix() {
         final String testPath = "/someTest/abc";
-        WinePrefix winePrefix = new WinePrefix(testPath);
+        WinePrefix winePrefix = new WinePrefix(testPath, "abc");
 
         assertEquals(Path.of(testPath).resolve(WinePrefix.customPathSuffix),
                 Path.of(winePrefix.getWinePrefixPath().toString()));
