@@ -43,9 +43,14 @@
             <artifactId>quarkus-jdbc-h2</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.github.jwharm.javagi</groupId>
-            <artifactId>gtk</artifactId>
-            <version>0.12.2</version>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>26-ea+3</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>26-ea+3</version>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
