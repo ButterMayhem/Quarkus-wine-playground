@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class WinePrefixTest {
+
     @Test
     public void testWinePrefix() {
         final String testPath = "/someTest/abc";

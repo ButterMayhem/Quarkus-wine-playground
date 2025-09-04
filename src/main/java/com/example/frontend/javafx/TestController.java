@@ -55,7 +55,6 @@ public class TestController implements Initializable {
             browse.setOnAction(e -> {
                 FileChooser chooser = new FileChooser();
                 chooser.setTitle("Select file");
-                // optionally set initial directory:
                 File init = new File(System.getProperty("user.home"));
                 if (init.exists()) chooser.setInitialDirectory(init);
                 File picked = chooser.showSaveDialog(dialog.getOwner());
