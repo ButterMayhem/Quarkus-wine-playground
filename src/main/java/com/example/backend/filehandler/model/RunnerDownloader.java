@@ -53,7 +53,7 @@ public class RunnerDownloader {
                         break;
                     }
                 }
-                if (latestReleaseUrl == null || latestReleaseUrl.isEmpty()) {
+                if (latestReleaseUrl == null) {
                     logger.log(Level.WARNING, "Failed to find latest release for file with URL {0}, exception {1}",
                             new Object[]{githubReleaseURI});
                     return Optional.empty();

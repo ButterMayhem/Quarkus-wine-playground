@@ -101,8 +101,8 @@ public class TestController implements Initializable {
             });
 
             Optional<String[]> res = dialog.showAndWait();
-            res.ifPresent(arr -> {
-                commandExecutorResource.createEnvironment(new WineCreateEnvironmentRequest(arr[0], arr[1]));
+            res.ifPresent(ress -> {
+                commandExecutorResource.createEnvironment(new WineCreateEnvironmentRequest(ress[1], ress[0]));
                 refreshWineEnvironments();
             });
         });

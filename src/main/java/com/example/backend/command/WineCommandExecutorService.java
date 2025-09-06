@@ -40,7 +40,7 @@ public class WineCommandExecutorService {
             throw new RuntimeException(String.format("Directory %s does not exist", command.getWinePrefix()));
         }
 
-        if (WineEnvironmentEntity.findById(command.getWineEnvironmentName()) != null || Files.exists(command.getWinePrefix().getWinePrefixPath())) {
+        if (WineEnvironmentEntity.findById(command.getWinePrefix().getWineEnvironmentName()) != null || Files.exists(command.getWinePrefix().getWinePrefixPath())) {
             logger.info("WineEnvironmentEntity already exists with prefix: " + command.getWinePrefix());
             return new CommandResult(-1, "",
                     translationPort.translate("WineEnvironmentExistsAlready") + command.getWinePrefix());
@@ -60,7 +60,7 @@ public class WineCommandExecutorService {
             logger.info("Persisting wineprefix: " + command.getWinePrefix());
             WineEnvironmentEntity wineEnvironmentEntity = new WineEnvironmentEntity();
             wineEnvironmentEntity.winePrefix = command.getWinePrefix().getWinePrefixPath().toString();
-            wineEnvironmentEntity.wineEnvironmentName = command.getWineEnvironmentName();
+            wineEnvironmentEntity.wineEnvironmentName = command.getWinePrefix().getWineEnvironmentName();
             WineEnvironmentEntity.persist(wineEnvironmentEntity);
 
             try {
@@ -85,7 +85,7 @@ public class WineCommandExecutorService {
 
     public CommandResult deleteWineEnvironment(WineCommandTemplateInternal command) {
         final WineEnvironmentEntity wineEnvironmentEntity =
-                WineEnvironmentEntity.findById(command.getWineEnvironmentName());
+                WineEnvironmentEntity.findById(command.getWinePrefix().getWineEnvironmentName());
         if (wineEnvironmentEntity == null) {
             logger.log(Level.WARNING, "WineEnvironmentEntity does not exist: " + command.getWinePrefix());
             return new CommandResult(-1, "",
