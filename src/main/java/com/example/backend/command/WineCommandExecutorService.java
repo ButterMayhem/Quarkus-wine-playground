@@ -14,6 +14,7 @@ import org.apache.commons.io.FileUtils;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -111,7 +112,31 @@ public class WineCommandExecutorService {
     public CommandResult addDllOverride(WineAddDllOverrideRequest command) {
         WineEnvironmentEntity wineEnvironmentEntity =
                 WineEnvironmentEntity.findById(command.getWineEnvironmentName());
-        wineEnvironmentEntity.dllOverrides.add(command.getDllOverride());
+
+        wineEnvironmentEntity.dllOverrides.add(command.getDllName() + "=" + translateDllOverride(command.getDllOverride()) + ";");
         return new CommandResult(0, "WineDllOverrideAdded", "");
+    }
+
+    public Map<String, String> getDllOverrides() {
+        return Map.of("native", "n",
+                "builtin", "b",
+                "native,builtin", "n,b",
+                "builtin,native", "b,n");
+    }
+
+    private String translateDllOverride(String dllOverride) {
+        if (!getDllOverrides().containsKey(dllOverride)) {
+            throw new IllegalArgumentException("DllOverride not found: " + dllOverride);
+        }
+        return getDllOverrides().get(dllOverride.trim().toLowerCase());
+    }
+
+    public CommandResult deleteDllOverride(String wineEnvironmentName, String selectedItem) {
+        WineEnvironmentEntity wineEnvironmentEntity =
+                WineEnvironmentEntity.findById(wineEnvironmentName);
+
+        wineEnvironmentEntity.dllOverrides.remove(selectedItem);
+        wineEnvironmentEntity.persistAndFlush();
+        return new CommandResult(0, "WineDllOverrideDeleted", "");
     }
 }

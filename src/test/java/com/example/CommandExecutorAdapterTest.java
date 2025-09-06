@@ -2,11 +2,14 @@ package com.example;
 
 import com.example.backend.command.model.wine.request.WineAddDllOverrideRequest;
 import com.example.backend.command.model.wine.request.WineCommandRequest;
+import com.example.backend.command.model.wine.request.WineDeleteDllOverrideRequest;
 import com.example.backend.command.model.wine.request.WineRunExeRequest;
 import com.example.backend.command.model.wine.template.WinePrefix;
 import com.example.backend.db.WineEnvironmentEntity;
+import com.example.backend.db.WineEnvironmentResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
+import jakarta.inject.Inject;
 import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +35,8 @@ public class CommandExecutorAdapterTest {
     private Path tempDirectory;
 
     private String testWineName;
+    @Inject
+    WineEnvironmentResource wineEnvironmentResource;
 
     @BeforeEach
     public void setup() throws IOException {
@@ -83,15 +88,61 @@ public class CommandExecutorAdapterTest {
     @Test
     public void testAddDllOverride() {
         final WineCommandRequest wineCommandRequest = createWineEnvironment();
-        String sampleDllOverride = "icu.dll=n";
-        final WineAddDllOverrideRequest request = new WineAddDllOverrideRequest(wineCommandRequest.getWinePrefix(),
-                sampleDllOverride, testWineName);
+        String sampleDllOverride = "native";
+        final WineAddDllOverrideRequest request = new WineAddDllOverrideRequest("icu.dll", sampleDllOverride,
+                wineCommandRequest.getWinePrefix(),
+                testWineName);
 
         given().contentType(ContentType.JSON).body(request).when().post("/command/wine/addDllOverride").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
         final WineEnvironmentEntity dbResult =
                 WineEnvironmentEntity.findById(testWineName);
         assertEquals(1, dbResult.dllOverrides.size());
-        assertTrue(dbResult.dllOverrides.getFirst().contains(sampleDllOverride));
+        assertEquals("icu.dll=n;", dbResult.dllOverrides.getFirst());
+    }
+
+    @Test
+    public void testRemoveDllOverride() {
+        final WineCommandRequest wineCommandRequest = createWineEnvironment();
+        String sampleDllOverride = "native";
+        final WineAddDllOverrideRequest request = new WineAddDllOverrideRequest("icu.dll", sampleDllOverride,
+                wineCommandRequest.getWinePrefix(),
+                testWineName);
+
+        given().contentType(ContentType.JSON).body(request).when().post("/command/wine/addDllOverride").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
+        final WineEnvironmentEntity dbResultAfterAdd = wineEnvironmentResource.getSingle(testWineName);
+        String dllOverride = dbResultAfterAdd.dllOverrides.getFirst();
+        assertEquals(1, dbResultAfterAdd.dllOverrides.size());
+        assertEquals("icu.dll=n;", dllOverride);
+
+
+        WineDeleteDllOverrideRequest deleteDllOverrideRequest = new WineDeleteDllOverrideRequest(dllOverride,
+                wineCommandRequest.getWinePrefix(), testWineName);
+        given().contentType(ContentType.JSON).body(deleteDllOverrideRequest).when().delete("/command/wine" +
+                "/deleteDllOverride").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
+        final WineEnvironmentEntity dllOverrides = wineEnvironmentResource.getSingle(testWineName);
+        assertEquals(0, dllOverrides.dllOverrides.size());
+    }
+
+
+    @Test
+    public void testCreateAndDeleteWineEnvironment() throws IOException {
+        try {
+
+            WineCommandRequest createWineEnvironmentCommand =
+                    new WineCommandRequest(testWineName, tempDirectory.toString()
+                    );
+            given().contentType(ContentType.JSON).body(createWineEnvironmentCommand).when().post("/command/wine" +
+                            "/createEnvironment").then()
+                    .statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
+
+            WineCommandRequest wineCommandRequest = new WineCommandRequest(testWineName, tempDirectory.toString());
+            given().contentType(ContentType.JSON).body(wineCommandRequest).when().delete("/command/wine" +
+                    "/deleteEnvironment").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
+            assertFalse(Files.exists(tempDirectory));
+            assertNull(WineEnvironmentEntity.findById(testWineName));
+        } finally {
+            FileUtils.deleteDirectory(tempDirectory.toFile());
+        }
     }
 
     private WineCommandRequest createWineEnvironment() {
@@ -106,27 +157,5 @@ public class CommandExecutorAdapterTest {
         assertTrue(Files.exists(tempDirectory.resolve(WinePrefix.customPathSuffix)));
         assertTrue(Files.exists(tempDirectory.resolve(WinePrefix.customPathSuffix, "drive_c")));
         return command;
-    }
-
-    @Test
-    public void testCreateAndDeleteWineEnvironment() throws IOException {
-        try {
-
-            WineCommandRequest createWineEnvironmentCommand =
-                    new WineCommandRequest(testWineName, tempDirectory.toString()
-                    );
-            given().contentType(ContentType.JSON).body(createWineEnvironmentCommand).when().post("/command/wine" +
-                            "/createEnvironment").then()
-                    .statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
-
-            WineCommandRequest wineCommandRequest = new WineCommandRequest(testWineName, tempDirectory.toString());
-            given().contentType(ContentType.JSON).body(wineCommandRequest).when().post("/command/wine" +
-                    "/deleteEnvironment").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
-            assertFalse(Files.exists(tempDirectory));
-            assertNull(WineEnvironmentEntity.findById(testWineName));
-            // todo list all wine envs and ensure its not there
-        } finally {
-            FileUtils.deleteDirectory(tempDirectory.toFile());
-        }
     }
 }

@@ -21,6 +21,7 @@ public class WineEnvironmentResource {
 
     @GET
     @Path("{id}")
+    @Transactional
     public WineEnvironmentEntity getSingle(String id) {
         WineEnvironmentEntity entity = WineEnvironmentEntity.findById(id);
         if (entity == null) {
