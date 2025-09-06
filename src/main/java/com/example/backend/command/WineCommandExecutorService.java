@@ -13,6 +13,7 @@ import org.apache.commons.io.FileUtils;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -84,8 +85,13 @@ public class WineCommandExecutorService {
     public CommandResult deleteWineEnvironment(WineCommandTemplateInternal command) {
         final WineEnvironmentEntity wineEnvironmentEntity =
                 WineEnvironmentEntity.findById(command.getWineEnvironmentName());
+        if (wineEnvironmentEntity == null) {
+            logger.log(Level.WARNING, "WineEnvironmentEntity does not exist: " + command.getWinePrefix());
+            return new CommandResult(-1, "",
+                    translationPort.translate("NoSuchWineEnvironmentExists") + command.getWinePrefix());
+        }
 
-        if (!Files.exists(command.getWinePrefix().getWinePrefixPath()) || wineEnvironmentEntity == null) {
+        if (!Files.exists(Path.of(wineEnvironmentEntity.winePrefix))) {
             logger.log(Level.WARNING, "WineEnvironmentEntity or folder does not exist: " + command.getWinePrefix());
             return new CommandResult(-1, "",
                     translationPort.translate("NoSuchWineEnvironmentExists") + command.getWinePrefix());
@@ -98,6 +104,7 @@ public class WineCommandExecutorService {
             return new CommandResult(-1, "",
                     translationPort.translate("WineEnvironmentDeletionFailed") + command.getWinePrefix());
         }
+        WineEnvironmentEntity.deleteById(wineEnvironmentEntity.wineEnvironmentName);
         return new CommandResult(0, "WineEnvironmentSuccessfullyDeleted", "");
     }
 

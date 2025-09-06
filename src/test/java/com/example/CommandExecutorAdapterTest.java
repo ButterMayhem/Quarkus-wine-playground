@@ -123,6 +123,7 @@ public class CommandExecutorAdapterTest {
             given().contentType(ContentType.JSON).body(wineCommandRequest).when().post("/command/wine" +
                     "/deleteEnvironment").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
             assertFalse(Files.exists(tempDirectory));
+            assertNull(WineEnvironmentEntity.findById(testWineName));
             // todo list all wine envs and ensure its not there
         } finally {
             FileUtils.deleteDirectory(tempDirectory.toFile());
