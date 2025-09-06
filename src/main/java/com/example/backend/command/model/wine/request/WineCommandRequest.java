@@ -7,22 +7,14 @@ import java.util.Objects;
 
 public class WineCommandRequest implements Serializable {
     @JsonProperty
-    private final String winePrefix;
-    @JsonProperty
     private final String wineEnvironmentName;
 
     public WineCommandRequest() {
-        this.winePrefix = "";
         this.wineEnvironmentName = "";
     }
 
-    public WineCommandRequest(String wineEnvironmentName, String winePrefix) {
-        this.winePrefix = winePrefix;
+    public WineCommandRequest(String wineEnvironmentName) {
         this.wineEnvironmentName = wineEnvironmentName;
-    }
-
-    public String getWinePrefix() {
-        return winePrefix;
     }
 
     public String getWineEnvironmentName() {
@@ -33,11 +25,11 @@ public class WineCommandRequest implements Serializable {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         WineCommandRequest that = (WineCommandRequest) o;
-        return Objects.equals(winePrefix, that.winePrefix);
+        return Objects.equals(wineEnvironmentName, that.wineEnvironmentName);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(winePrefix);
+        return Objects.hashCode(wineEnvironmentName);
     }
 }

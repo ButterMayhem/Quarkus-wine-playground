@@ -2,12 +2,10 @@ package com.example.backend.command;
 
 import com.example.backend.command.model.wine.CreateWineEnvironmentCommandInternal;
 import com.example.backend.command.model.wine.WineRunExeCommandInternal;
-import com.example.backend.command.model.wine.request.WineAddDllOverrideRequest;
-import com.example.backend.command.model.wine.request.WineCommandRequest;
-import com.example.backend.command.model.wine.request.WineDeleteDllOverrideRequest;
-import com.example.backend.command.model.wine.request.WineRunExeRequest;
+import com.example.backend.command.model.wine.request.*;
 import com.example.backend.command.model.wine.template.WineCommandTemplateInternal;
 import com.example.backend.command.model.wine.template.WinePrefix;
+import com.example.backend.db.WineEnvironmentResource;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
@@ -23,9 +21,12 @@ public class WineCommandExecutorResource {
     private final Logger logger = Logger.getLogger(WineCommandExecutorResource.class.getName());
 
     WineCommandExecutorService wineCommandExecutorService;
+    WineEnvironmentResource wineEnvironmentResource;
 
     @Inject
-    public WineCommandExecutorResource(WineCommandExecutorService wineCommandExecutorService) {
+    public WineCommandExecutorResource(WineCommandExecutorService wineCommandExecutorService,
+                                       WineEnvironmentResource wineEnvironmentResource) {
+        this.wineEnvironmentResource = wineEnvironmentResource;
         this.wineCommandExecutorService = wineCommandExecutorService;
     }
 
@@ -38,14 +39,14 @@ public class WineCommandExecutorResource {
     @POST
     @Path("createEnvironment")
     @Transactional
-    public CommandResult createEnvironment(WineCommandRequest command) {
+    public CommandResult createEnvironment(WineCreateEnvironmentRequest command) {
         return wineCommandExecutorService.executeCreateWineEnvironment(new CreateWineEnvironmentCommandInternal(new WinePrefix(command.getWinePrefix(), command.getWineEnvironmentName())));
     }
 
     @POST
     @Path("runExe")
     public CommandResult runExe(WineRunExeRequest command) {
-        return wineCommandExecutorService.runExe(new WineRunExeCommandInternal(new WinePrefix(command.getWinePrefix()
+        return wineCommandExecutorService.runExe(new WineRunExeCommandInternal(new WinePrefix(wineEnvironmentResource.getSingle(command.getWineEnvironmentName()).winePrefix
                 , command.getWineEnvironmentName()),
                 command.getExeAbsolutePath()));
     }
@@ -75,7 +76,8 @@ public class WineCommandExecutorResource {
     @Path("deleteEnvironment")
     @Transactional
     public CommandResult deleteEnvironment(WineCommandRequest command) {
-        return wineCommandExecutorService.deleteWineEnvironment(new WineCommandTemplateInternal(new WinePrefix(command.getWinePrefix(), command.getWineEnvironmentName()
+        return wineCommandExecutorService.deleteWineEnvironment(new WineCommandTemplateInternal(new WinePrefix(wineEnvironmentResource.getSingle(command.getWineEnvironmentName()).winePrefix,
+                command.getWineEnvironmentName()
         )));
     }
 

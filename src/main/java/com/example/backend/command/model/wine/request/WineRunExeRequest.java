@@ -5,8 +5,8 @@ import java.util.List;
 public class WineRunExeRequest extends WineCommandRequest {
     private final String exeAbsolutePath;
 
-    public WineRunExeRequest(String winePrefix, List<String> args, String exeAbsolutePath, String wineEnvironmentName) {
-        super(wineEnvironmentName, winePrefix);
+    public WineRunExeRequest(List<String> args, String exeAbsolutePath, String wineEnvironmentName) {
+        super(wineEnvironmentName);
         this.exeAbsolutePath = exeAbsolutePath;
     }
 

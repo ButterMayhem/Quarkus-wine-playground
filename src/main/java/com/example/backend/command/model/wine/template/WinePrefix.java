@@ -1,6 +1,7 @@
 package com.example.backend.command.model.wine.template;
 
 import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class WinePrefix {
     public static final String customPathSuffix = "managedWineEnv";
@@ -13,10 +14,17 @@ public class WinePrefix {
     }
 
     public Path getWinePrefixPath() {
-        return Path.of(winePrefix).resolve(WinePrefix.customPathSuffix);
+        Path winePrefixPath = Paths.get(winePrefix);
+        if (winePrefix.endsWith(customPathSuffix)) {
+            return winePrefixPath;
+        }
+        return winePrefixPath.resolve(WinePrefix.customPathSuffix);
     }
 
     public Path getWinePrefixWithoutCustomSuffix() {
+        if (winePrefix.endsWith(customPathSuffix)) {
+            return Path.of(winePrefix.substring(0, winePrefix.length() - customPathSuffix.length()));
+        }
         return Path.of(winePrefix);
     }
 

@@ -4,9 +4,9 @@ public class WineAddDllOverrideRequest extends WineCommandRequest {
     private final String dllOverride;
     private final String dllName;
 
-    public WineAddDllOverrideRequest(String dllName, String dllOverride, String winePrefix,
+    public WineAddDllOverrideRequest(String dllName, String dllOverride,
                                      String wineEnvironmentName) {
-        super(wineEnvironmentName, winePrefix);
+        super(wineEnvironmentName);
         this.dllOverride = dllOverride;
         this.dllName = dllName;
     }

@@ -1,9 +1,6 @@
 package com.example;
 
-import com.example.backend.command.model.wine.request.WineAddDllOverrideRequest;
-import com.example.backend.command.model.wine.request.WineCommandRequest;
-import com.example.backend.command.model.wine.request.WineDeleteDllOverrideRequest;
-import com.example.backend.command.model.wine.request.WineRunExeRequest;
+import com.example.backend.command.model.wine.request.*;
 import com.example.backend.command.model.wine.template.WinePrefix;
 import com.example.backend.db.WineEnvironmentEntity;
 import com.example.backend.db.WineEnvironmentResource;
@@ -68,16 +65,15 @@ public class CommandExecutorAdapterTest {
     @Test
     public void testRunExeWithWine() throws IOException {
         try {
-            WineCommandRequest createWineCommand =
-                    new WineCommandRequest(testWineName, tempDirectory.toString()
-                    );
+            WineCreateEnvironmentRequest wineCreateEnvironmentRequest =
+                    new WineCreateEnvironmentRequest(tempDirectory.toString(), testWineName);
 
-            given().contentType(ContentType.JSON).body(createWineCommand).when().post("/command/wine" +
+            given().contentType(ContentType.JSON).body(wineCreateEnvironmentRequest).when().post("/command/wine" +
                             "/createEnvironment").then()
                     .statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
             final Path pathToExe = Paths.get("testHelpers", "test.exe").toAbsolutePath();
 
-            final WineRunExeRequest command = new WineRunExeRequest(tempDirectory.toString(), List.of(),
+            final WineRunExeRequest command = new WineRunExeRequest(List.of(),
                     pathToExe.toString(), testWineName);
             given().contentType(ContentType.JSON).body(command).when().post("/command/wine/runExe").then().statusCode(200).body(RESPONSE_COMMAND_OUTPUT, containsString("Hello, World!"));
         } finally {
@@ -90,7 +86,6 @@ public class CommandExecutorAdapterTest {
         final WineCommandRequest wineCommandRequest = createWineEnvironment();
         String sampleDllOverride = "native";
         final WineAddDllOverrideRequest request = new WineAddDllOverrideRequest("icu.dll", sampleDllOverride,
-                wineCommandRequest.getWinePrefix(),
                 testWineName);
 
         given().contentType(ContentType.JSON).body(request).when().post("/command/wine/addDllOverride").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
@@ -105,7 +100,6 @@ public class CommandExecutorAdapterTest {
         final WineCommandRequest wineCommandRequest = createWineEnvironment();
         String sampleDllOverride = "native";
         final WineAddDllOverrideRequest request = new WineAddDllOverrideRequest("icu.dll", sampleDllOverride,
-                wineCommandRequest.getWinePrefix(),
                 testWineName);
 
         given().contentType(ContentType.JSON).body(request).when().post("/command/wine/addDllOverride").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
@@ -116,7 +110,7 @@ public class CommandExecutorAdapterTest {
 
 
         WineDeleteDllOverrideRequest deleteDllOverrideRequest = new WineDeleteDllOverrideRequest(dllOverride,
-                wineCommandRequest.getWinePrefix(), testWineName);
+                testWineName);
         given().contentType(ContentType.JSON).body(deleteDllOverrideRequest).when().delete("/command/wine" +
                 "/deleteDllOverride").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
         final WineEnvironmentEntity dllOverrides = wineEnvironmentResource.getSingle(testWineName);
@@ -128,14 +122,13 @@ public class CommandExecutorAdapterTest {
     public void testCreateAndDeleteWineEnvironment() throws IOException {
         try {
 
-            WineCommandRequest createWineEnvironmentCommand =
-                    new WineCommandRequest(testWineName, tempDirectory.toString()
-                    );
-            given().contentType(ContentType.JSON).body(createWineEnvironmentCommand).when().post("/command/wine" +
+            WineCreateEnvironmentRequest wineCreateEnvironmentRequest =
+                    new WineCreateEnvironmentRequest(tempDirectory.toString(), testWineName);
+            given().contentType(ContentType.JSON).body(wineCreateEnvironmentRequest).when().post("/command/wine" +
                             "/createEnvironment").then()
                     .statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
 
-            WineCommandRequest wineCommandRequest = new WineCommandRequest(testWineName, tempDirectory.toString());
+            WineCommandRequest wineCommandRequest = new WineCommandRequest(testWineName);
             given().contentType(ContentType.JSON).body(wineCommandRequest).when().delete("/command/wine" +
                     "/deleteEnvironment").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
             assertFalse(Files.exists(tempDirectory));
@@ -146,16 +139,16 @@ public class CommandExecutorAdapterTest {
     }
 
     private WineCommandRequest createWineEnvironment() {
-        WineCommandRequest command =
-                new WineCommandRequest(testWineName, tempDirectory.toString()
-                );
+        WineCreateEnvironmentRequest wineCreateEnvironmentRequest =
+                new WineCreateEnvironmentRequest(tempDirectory.toString(), testWineName);
 
-        given().contentType(ContentType.JSON).body(command).when().post("/command/wine/createEnvironment").then()
+        given().contentType(ContentType.JSON).body(wineCreateEnvironmentRequest).when().post("/command/wine" +
+                        "/createEnvironment").then()
                 .statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
         assertTrue(Files.exists(tempDirectory));
         assertTrue(Files.isDirectory(tempDirectory));
         assertTrue(Files.exists(tempDirectory.resolve(WinePrefix.customPathSuffix)));
         assertTrue(Files.exists(tempDirectory.resolve(WinePrefix.customPathSuffix, "drive_c")));
-        return command;
+        return wineCreateEnvironmentRequest;
     }
 }

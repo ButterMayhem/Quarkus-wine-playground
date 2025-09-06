@@ -11,7 +11,7 @@ public class CommandSerializationTest {
 
     @Test
     public void serializeWineCommandRequest() throws JsonProcessingException {
-        WineCommandRequest wineCommandRequest = new WineCommandRequest("test", "abcd");
+        WineCommandRequest wineCommandRequest = new WineCommandRequest("test");
         ObjectMapper objectMapper = new ObjectMapper();
         String resultJson = objectMapper.writeValueAsString(wineCommandRequest);
 

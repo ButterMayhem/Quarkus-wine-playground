@@ -1,9 +1,7 @@
 package com.example.frontend.javafx;
 
 import com.example.backend.command.WineCommandExecutorResource;
-import com.example.backend.command.model.wine.request.WineAddDllOverrideRequest;
-import com.example.backend.command.model.wine.request.WineCommandRequest;
-import com.example.backend.command.model.wine.request.WineDeleteDllOverrideRequest;
+import com.example.backend.command.model.wine.request.*;
 import com.example.backend.db.WineEnvironmentEntity;
 import com.example.backend.db.WineEnvironmentResource;
 import com.example.backend.translation.TranslationService;
@@ -21,10 +19,12 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.DirectoryChooser;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
 import java.net.URL;
+import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.concurrent.atomic.AtomicReference;
@@ -39,6 +39,8 @@ public class TestController implements Initializable {
     Button deleteWineEnvironment;
     @FXML
     Button manageDllOverrides;
+    @FXML
+    Button runExe;
 
     TranslationService translationService = CDI.current().select(TranslationService.class).get();
     WineEnvironmentResource wineEnvironmentResource = CDI.current().select(WineEnvironmentResource.class).get();
@@ -55,10 +57,13 @@ public class TestController implements Initializable {
         manageDllOverrides.setOnAction(event -> {
             showDllOverrideManagement();
         });
+        runExe.setText(translationService.translate("RunExe"));
+        runExe.setOnAction(event -> {
+            runExe();
+        });
         addWineEnvironment.setOnAction(_ -> {
             Dialog<String[]> dialog = new Dialog<>();
             dialog.setTitle(translationService.translate("AddWineEnvironment"));
-            //dialog.setHeaderText("Provide a name and select a file path");
 
             ButtonType okType = ButtonType.OK;
             dialog.getDialogPane().getButtonTypes().addAll(okType, ButtonType.CANCEL);
@@ -97,28 +102,17 @@ public class TestController implements Initializable {
 
             Optional<String[]> res = dialog.showAndWait();
             res.ifPresent(arr -> {
-                commandExecutorResource.createEnvironment(new WineCommandRequest(arr[0], arr[1]));
+                commandExecutorResource.createEnvironment(new WineCreateEnvironmentRequest(arr[0], arr[1]));
                 refreshWineEnvironments();
             });
         });
         refreshWineEnvironments();
-//        createButton.setOnAction(_ -> {
-//            try {
-//                CDI.current().select(WineCommandExecutorResource.class).get().createEnvironment(new WineCommandRequest
-//                 (Files.createTempDirectory("abcd").toString()));
-//            } catch (IOException e) {
-//                throw new RuntimeException(e);
-//            }
-//        });
-
     }
 
 
     private void refreshWineEnvironments() {
         ObservableList<String> observableList = FXCollections.observableArrayList();
         observableList.addAll(wineEnvironmentResource.get().stream().map(v -> v.wineEnvironmentName).toList());
-        observableList.add("abc");
-        observableList.add("def");
         wineEnvironmentsList.setItems(observableList);
     }
 
@@ -128,7 +122,7 @@ public class TestController implements Initializable {
         dialog.setTitle(translationService.translate("DeleteWineEnvironment") + " " + wineEnvironmentName);
         dialog.showAndWait().ifPresent(res -> {
             if (res == ButtonType.OK) {
-                commandExecutorResource.deleteEnvironment(new WineCommandRequest(wineEnvironmentName, ""
+                commandExecutorResource.deleteEnvironment(new WineCommandRequest(wineEnvironmentName
                 ));
             }
         });
@@ -155,7 +149,7 @@ public class TestController implements Initializable {
         confirmButton.setOnAction(_ -> {
             final String wineEnvironmentName = wineEnvironmentsList.getSelectionModel().getSelectedItem();
             commandExecutorResource.addDllOverride(new WineAddDllOverrideRequest(nameField.getText(),
-                    selectedValue.get(), null,
+                    selectedValue.get(),
                     wineEnvironmentName));
             refreshDllOverrides(listView);
             newStage.close();
@@ -191,7 +185,7 @@ public class TestController implements Initializable {
 
             WineDeleteDllOverrideRequest deleteDllOverrideRequest =
                     new WineDeleteDllOverrideRequest(listView.getSelectionModel().getSelectedItem(),
-                    wineEnvironmentEntity.winePrefix, wineEnvironmentEntity.wineEnvironmentName);
+                            wineEnvironmentEntity.wineEnvironmentName);
             commandExecutorResource.deleteDllOverride(deleteDllOverrideRequest);
             refreshDllOverrides(listView);
         });
@@ -208,5 +202,17 @@ public class TestController implements Initializable {
         ObservableList<String> observableList = FXCollections.observableArrayList();
         observableList.addAll((wineEnvironmentResource.getSingle(wineEnvironmentsList.getSelectionModel().getSelectedItem()).dllOverrides));
         listView.setItems(observableList);
+    }
+
+    private void runExe() {
+        Dialog<String> dialog = new Dialog<>();
+        dialog.setTitle(translationService.translate("RunExe"));
+
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle(translationService.translate("RunExe"));
+        File file = fileChooser.showOpenDialog(dialog.getOwner());
+
+        commandExecutorResource.runExe(new WineRunExeRequest(List.of(), file.getAbsolutePath(),
+                wineEnvironmentsList.getSelectionModel().getSelectedItem()));
     }
 }
