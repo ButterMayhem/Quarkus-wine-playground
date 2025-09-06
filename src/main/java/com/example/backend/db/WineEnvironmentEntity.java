@@ -16,7 +16,7 @@ public class WineEnvironmentEntity extends PanacheEntityBase {
     public String wineEnvironmentName;
 
 
-    @ManyToOne
+    @OneToOne
     @JoinColumn(name = "wine_runner_runner_name")
     public WineRunnerEntity wineRunnerEntity;
 
