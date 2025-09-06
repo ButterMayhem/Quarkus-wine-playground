@@ -16,7 +16,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.stage.FileChooser;
+import javafx.stage.DirectoryChooser;
 
 import java.io.File;
 import java.net.URL;
@@ -29,18 +29,25 @@ public class TestController implements Initializable {
     ListView<String> wineEnvironmentsList;
     @FXML
     Button addWineEnvironment;
+    @FXML
+    Button deleteWineEnvironment;
 
     TranslationService translationService = CDI.current().select(TranslationService.class).get();
     WineEnvironmentResource wineEnvironmentResource = CDI.current().select(WineEnvironmentResource.class).get();
     WineCommandExecutorResource commandExecutorResource = CDI.current().select(WineCommandExecutorResource.class).get();
 
+
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         addWineEnvironment.setText(translationService.translate("AddWineEnvironment"));
+        deleteWineEnvironment.setText(translationService.translate("DeleteWineEnvironment"));
+        deleteWineEnvironment.setOnAction(event -> {
+            deleteWineEnvironment();
+        });
         addWineEnvironment.setOnAction(_ -> {
             Dialog<String[]> dialog = new Dialog<>();
             dialog.setTitle(translationService.translate("AddWineEnvironment"));
-            dialog.setHeaderText("Provide a name and select a file path");
+            //dialog.setHeaderText("Provide a name and select a file path");
 
             ButtonType okType = ButtonType.OK;
             dialog.getDialogPane().getButtonTypes().addAll(okType, ButtonType.CANCEL);
@@ -49,15 +56,14 @@ public class TestController implements Initializable {
             nameField.setPromptText(translationService.translate("SpecifyNameOfNewWineEnvironment"));
 
             TextField pathField = new TextField();
-            pathField.setPromptText("SpecifyPathToNewWineEnvironment");
+            pathField.setPromptText(translationService.translate("SpecifyPathToNewWineEnvironment"));
             pathField.setPrefColumnCount(30);
-            Button browse = new Button("Browse...");
+            Button browse = new Button();
+            browse.setText(translationService.translate("SelectPath"));
             browse.setOnAction(e -> {
-                FileChooser chooser = new FileChooser();
-                chooser.setTitle("Select file");
-                File init = new File(System.getProperty("user.home"));
-                if (init.exists()) chooser.setInitialDirectory(init);
-                File picked = chooser.showSaveDialog(dialog.getOwner());
+                DirectoryChooser chooser = new DirectoryChooser();
+                chooser.setTitle(translationService.translate("SelectPath"));
+                File picked = chooser.showDialog(dialog.getOwner());
                 if (picked != null) pathField.setText(picked.getAbsolutePath());
             });
 
@@ -65,8 +71,8 @@ public class TestController implements Initializable {
             HBox.setHgrow(pathField, Priority.ALWAYS);
 
             VBox content = new VBox(10,
-                    new Label("Name:"), nameField,
-                    new Label("File path:"), pathBox);
+                    new Label(translationService.translate("WineEnvironmentName")), nameField,
+                    new Label(translationService.translate("WineEnvironmentPath")), pathBox);
             content.setPadding(new Insets(10));
             dialog.getDialogPane().setContent(content);
             dialog.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
@@ -81,13 +87,10 @@ public class TestController implements Initializable {
             Optional<String[]> res = dialog.showAndWait();
             res.ifPresent(arr -> {
                 commandExecutorResource.createEnvironment(new WineCommandRequest(arr[0], arr[1]));
+                refreshWineEnvironments();
             });
         });
-        ObservableList<String> observableList = FXCollections.observableArrayList();
-        observableList.addAll(wineEnvironmentResource.get().stream().map(v -> v.wineEnvironmentName).toList());
-        observableList.add("abc");
-        observableList.add("def");
-        wineEnvironmentsList.setItems(observableList);
+        refreshWineEnvironments();
 //        createButton.setOnAction(_ -> {
 //            try {
 //                CDI.current().select(WineCommandExecutorResource.class).get().createEnvironment(new WineCommandRequest
@@ -97,5 +100,26 @@ public class TestController implements Initializable {
 //            }
 //        });
 
+    }
+
+    private void refreshWineEnvironments() {
+        ObservableList<String> observableList = FXCollections.observableArrayList();
+        observableList.addAll(wineEnvironmentResource.get().stream().map(v -> v.wineEnvironmentName).toList());
+        observableList.add("abc");
+        observableList.add("def");
+        wineEnvironmentsList.setItems(observableList);
+    }
+
+    private void deleteWineEnvironment() {
+        Alert dialog = new Alert(Alert.AlertType.CONFIRMATION);
+        final String wineEnvironmentName = wineEnvironmentsList.getSelectionModel().getSelectedItem();
+        dialog.setTitle(translationService.translate("DeleteWineEnvironment") + " " + wineEnvironmentName);
+        dialog.showAndWait().ifPresent(res -> {
+            if (res == ButtonType.OK) {
+                commandExecutorResource.deleteEnvironment(new WineCommandRequest(wineEnvironmentName, ""
+                ));
+            }
+        });
+        refreshWineEnvironments();
     }
 }

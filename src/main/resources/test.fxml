@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.AnchorPane?>
 <AnchorPane prefHeight="672.0" prefWidth="1012.0" xmlns="http://javafx.com/javafx/17.0.12"
@@ -26,7 +25,9 @@
             </menus>
         </MenuBar>
         <ListView fx:id="wineEnvironmentsList" prefHeight="200.0" prefWidth="200.0"/>
-        <Button fx:id="addWineEnvironment" layoutX="210.0" layoutY="8.0" mnemonicParsing="false"
+        <Button fx:id="addWineEnvironment" layoutX="211.0" layoutY="8.0" mnemonicParsing="false"
                 text="add_wine_environment"/>
+        <Button fx:id="deleteWineEnvironment" layoutX="211.0" layoutY="41.0" mnemonicParsing="false"
+                text="delete_wine_environment"/>
     </children>
 </AnchorPane>
