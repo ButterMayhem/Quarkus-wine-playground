@@ -1,6 +1,6 @@
 package com.example.backend.filehandler.model.runner;
 
-import com.example.backend.command.CommandResult;
+import com.example.backend.command.model.filehandling.RunnerDownloadResult;
 import com.example.backend.filehandler.FileHandlerPathConstants;
 import com.example.backend.filehandler.model.RunnerDownloader;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -27,15 +27,15 @@ public class ProtonGeRunner implements RunnerPort {
     }
 
     @Override
-    public CommandResult downloadLatestRunner() {
+    public RunnerDownloadResult downloadLatestRunner() {
         final Optional<File> result = runnerDownloader.downloadLatestReleaseFromGithub(LATEST_PROTON_GE_URL,
-                FileHandlerPathConstants.RUNNER_APPDATA_PATH.resolve("Proton-GE-Temp"));
+                FileHandlerPathConstants.RUNNER_APPDATA_PATH.resolve("Proton-GE-Temp"), "GE-Proton");
 
         if (result.isEmpty()) {
             logger.log(Level.WARNING, "Failed to download latest proton-ge");
-            return new CommandResult(-1, "", "FileDownloadFailed" + LATEST_PROTON_GE_URL);
+            throw new RuntimeException("Failed to download latest proton-ge");
         }
-        return new CommandResult(0, "FileDownloadSucceeded" + LATEST_PROTON_GE_URL, "");
+        return new RunnerDownloadResult(result.get().getName(), result.get().getAbsolutePath());
     }
 
 

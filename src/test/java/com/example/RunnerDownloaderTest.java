@@ -52,5 +52,4 @@ public class RunnerDownloaderTest {
         assertEquals(testFileContent,
                 Files.readString(resultPath.resolve(testFile.getName())));
     }
-
 }

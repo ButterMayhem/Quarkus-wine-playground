@@ -1,13 +1,13 @@
 package com.example.backend.filehandler.model;
 
+import com.example.backend.command.CommandExecutor;
+import com.example.backend.command.model.filehandling.UntarCommand;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
-import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
-import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
+import jakarta.inject.Inject;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -16,18 +16,21 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.zip.GZIPInputStream;
 
 @ApplicationScoped
 public class RunnerDownloader {
     private final Logger logger = Logger.getLogger(RunnerDownloader.class.getName());
 
-    public Optional<File> downloadLatestReleaseFromGithub(URI githubReleaseURI, final Path resultFolderPath) {
+    @Inject
+    CommandExecutor commandExecutor;
+
+    public Optional<File> downloadLatestReleaseFromGithub(URI githubReleaseURI, final Path resultFolderPath,
+                                                          final String stringToFind) {
         String latestReleaseUrl = null;
+        String fileName = null;
         if (!tryCreateDirectories(resultFolderPath)) {
             return Optional.empty();
         }
@@ -40,10 +43,13 @@ public class RunnerDownloader {
                         HttpResponse.BodyHandlers.ofString());
                 ObjectMapper objectMapper = new ObjectMapper();
                 JsonNode jsonNode = objectMapper.readTree(response.body());
-                List<JsonNode> assets = jsonNode.get("assets").findValues("browser_download_url");
+                JsonNode assets = jsonNode.get("assets");
                 for (JsonNode asset : assets) {
-                    if (asset.asText().endsWith(".tar.gz")) {
-                        latestReleaseUrl = asset.asText();
+                    String assetName = asset.get("name").asText();
+                    String downloadUrl = asset.get("browser_download_url").asText();
+                    if ((downloadUrl.endsWith(".tar.gz") || downloadUrl.endsWith(".tar.xz")) && downloadUrl.contains(stringToFind)) {
+                        latestReleaseUrl = downloadUrl;
+                        fileName = assetName;
                         break;
                     }
                 }
@@ -64,7 +70,7 @@ public class RunnerDownloader {
 
             final HttpResponse<InputStream> response = client.send(latestReleaseDownloadRequest,
                     HttpResponse.BodyHandlers.ofInputStream());
-            final Path temporaryDownloadFilePath = resultFolderPath.resolve("tempDownload");
+            final Path temporaryDownloadFilePath = resultFolderPath.resolve(fileName);
             try (InputStream inputStream = response.body()) {
                 Files.write(temporaryDownloadFilePath, inputStream.readAllBytes());
             }
@@ -81,27 +87,11 @@ public class RunnerDownloader {
         if (!tryCreateDirectories(resultFolderPath)) {
             return Optional.empty();
         }
-
-        try (InputStream fileInputStream = new FileInputStream(temporaryDownloadFilePath.toFile());
-             GZIPInputStream gzipInputStream = new GZIPInputStream(fileInputStream);
-             TarArchiveInputStream tarInputStream = new TarArchiveInputStream(gzipInputStream)) {
-
-            TarArchiveEntry entry;
-            while ((entry = tarInputStream.getNextEntry()) != null) {
-                File outputFile = new File(resultFolderPath.toFile(), entry.getName());
-                if (entry.isDirectory()) {
-                    if (!tryCreateDirectories(entry.getPath())) {
-                        return Optional.empty();
-                    }
-                } else {
-                    Files.write(outputFile.toPath(), tarInputStream.readAllBytes());
-                }
-            }
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        UntarCommand untarCommand = new UntarCommand(temporaryDownloadFilePath, resultFolderPath);
+        commandExecutor.execute(untarCommand);
         return Optional.of(resultFolderPath.toFile());
     }
+
 
     private boolean tryCreateDirectories(Path path) {
         try {

@@ -83,7 +83,7 @@ public class CommandExecutorAdapterTest {
 
     @Test
     public void testAddDllOverride() {
-        final WineCommandRequest wineCommandRequest = createWineEnvironment();
+        createWineEnvironment();
         String sampleDllOverride = "native";
         final WineAddDllOverrideRequest request = new WineAddDllOverrideRequest("icu.dll", sampleDllOverride,
                 testWineName);
@@ -97,7 +97,7 @@ public class CommandExecutorAdapterTest {
 
     @Test
     public void testRemoveDllOverride() {
-        final WineCommandRequest wineCommandRequest = createWineEnvironment();
+        createWineEnvironment();
         String sampleDllOverride = "native";
         final WineAddDllOverrideRequest request = new WineAddDllOverrideRequest("icu.dll", sampleDllOverride,
                 testWineName);
