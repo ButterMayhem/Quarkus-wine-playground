@@ -43,9 +43,11 @@ public class WineEnvironmentResource {
         if (entity == null) {
             throw new WebApplicationException("WineEnvironmentEntity with id of " + id + " does not exist.", 404);
         }
-
-        entity = wineEnvironmentEntity;
-
+        entity.wineEnvironmentName = wineEnvironmentEntity.wineEnvironmentName;
+        entity.wineRunnerEntity = wineEnvironmentEntity.wineRunnerEntity;
+        entity.winePrefix = wineEnvironmentEntity.winePrefix;
+        entity.dllOverrides = wineEnvironmentEntity.dllOverrides;
+        entity.additionalAttributes = wineEnvironmentEntity.additionalAttributes;
         return entity;
     }
 

@@ -1,6 +1,7 @@
 package com.example.backend.filehandler.model;
 
 import com.example.backend.command.CommandExecutor;
+import com.example.backend.command.CommandResult;
 import com.example.backend.command.model.filehandling.UntarCommand;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -70,7 +71,7 @@ public class RunnerDownloader {
 
             final HttpResponse<InputStream> response = client.send(latestReleaseDownloadRequest,
                     HttpResponse.BodyHandlers.ofInputStream());
-            final Path temporaryDownloadFilePath = resultFolderPath.resolve(fileName);
+            final Path temporaryDownloadFilePath = resultFolderPath.resolve("temp." + fileName);
             try (InputStream inputStream = response.body()) {
                 Files.write(temporaryDownloadFilePath, inputStream.readAllBytes());
             }
@@ -88,7 +89,10 @@ public class RunnerDownloader {
             return Optional.empty();
         }
         UntarCommand untarCommand = new UntarCommand(temporaryDownloadFilePath, resultFolderPath);
-        commandExecutor.execute(untarCommand);
+        final CommandResult result = commandExecutor.execute(untarCommand);
+        if (result.exitCode() == 0) {
+            temporaryDownloadFilePath.toFile().delete();
+        }
         return Optional.of(resultFolderPath.toFile());
     }
 

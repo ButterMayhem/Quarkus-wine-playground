@@ -1,16 +1,21 @@
 package com.example;
 
+import com.example.backend.command.model.filehandling.RunnerDownloadResult;
 import com.example.backend.command.model.wine.request.*;
 import com.example.backend.command.model.wine.template.WinePrefix;
 import com.example.backend.db.WineEnvironmentEntity;
 import com.example.backend.db.WineEnvironmentResource;
+import com.example.backend.db.WineRunnerEntity;
+import com.example.backend.db.WineRunnerResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
+import io.restassured.response.Response;
 import jakarta.inject.Inject;
 import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -22,6 +27,7 @@ import java.util.UUID;
 import static com.example.backend.command.CommandResult.RESPONSE_COMMAND_EXIT_CODE;
 import static com.example.backend.command.CommandResult.RESPONSE_COMMAND_OUTPUT;
 import static io.restassured.RestAssured.given;
+import static io.restassured.RestAssured.when;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.junit.jupiter.api.Assertions.*;
@@ -32,8 +38,11 @@ public class CommandExecutorAdapterTest {
     private Path tempDirectory;
 
     private String testWineName;
+
     @Inject
     WineEnvironmentResource wineEnvironmentResource;
+    @Inject
+    WineRunnerResource wineRunnerResource;
 
     @BeforeEach
     public void setup() throws IOException {
@@ -133,6 +142,33 @@ public class CommandExecutorAdapterTest {
                     "/deleteEnvironment").then().statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
             assertFalse(Files.exists(tempDirectory));
             assertNull(WineEnvironmentEntity.findById(testWineName));
+        } finally {
+            FileUtils.deleteDirectory(tempDirectory.toFile());
+        }
+    }
+
+    @Test
+    @EnabledIfSystemProperty(named = "quarkus.profile", matches = "prod")
+    public void runWineExeWithKron4ek() throws IOException {
+        try {
+            WineCreateEnvironmentRequest wineCreateEnvironmentRequest =
+                    new WineCreateEnvironmentRequest(tempDirectory.toString(), testWineName);
+
+            given().contentType(ContentType.JSON).body(wineCreateEnvironmentRequest).when().post("/command/wine" +
+                            "/createEnvironment").then()
+                    .statusCode(200).body(RESPONSE_COMMAND_EXIT_CODE, equalTo(0));
+            final Path pathToExe = Paths.get("testHelpers", "test.exe").toAbsolutePath();
+            Response runnerDownloadResponse = when().get("filehandler/latestKron4ekTkg");
+            assertEquals(200, runnerDownloadResponse.statusCode());
+            RunnerDownloadResult runnerDownloadResult = runnerDownloadResponse.as(RunnerDownloadResult.class);
+            assertEquals(1, wineRunnerResource.get().size());
+            WineEnvironmentEntity wineEnvironmentEntity = WineEnvironmentEntity.findById(testWineName);
+            wineEnvironmentEntity.wineRunnerEntity = WineRunnerEntity.findById(runnerDownloadResult.name());
+
+            given().contentType(ContentType.JSON).body(wineEnvironmentEntity).when().put("/entity/WineEnvironment/" + testWineName).then().statusCode(200);
+            final WineRunExeRequest command = new WineRunExeRequest(List.of(),
+                    pathToExe.toString(), testWineName);
+            given().contentType(ContentType.JSON).body(command).when().post("/command/wine/runExe").then().statusCode(200).body(RESPONSE_COMMAND_OUTPUT, containsString("Hello, World!"));
         } finally {
             FileUtils.deleteDirectory(tempDirectory.toFile());
         }

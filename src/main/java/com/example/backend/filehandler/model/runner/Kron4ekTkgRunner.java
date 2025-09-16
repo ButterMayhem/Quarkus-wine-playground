@@ -33,8 +33,20 @@ public class Kron4ekTkgRunner implements RunnerPort {
 
         if (result.isEmpty()) {
             logger.log(Level.WARNING, "Failed to download latest Kron4ek-TKG-Temp");
-            return new RunnerDownloadResult(null, null);
+            return new RunnerDownloadResult(null, null, null);
         }
-        return new RunnerDownloadResult(result.get().getName(), result.get().getAbsolutePath());
+        return new RunnerDownloadResult(result.get().getName(), result.get().getAbsolutePath(),
+                getWineExePath(result.get()).toString());
     }
+
+    @Override
+    public File getWineExePath(File rootDirectory) {
+        final File[] files = rootDirectory.listFiles();
+        if (files == null || files.length == 0) {
+            throw new IllegalArgumentException("Directory " + rootDirectory.getAbsolutePath() + " does not exist");
+        }
+        return files[0].toPath().resolve("bin", "wine").toFile();
+    }
+
+
 }

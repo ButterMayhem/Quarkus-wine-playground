@@ -5,12 +5,15 @@ import com.example.backend.command.model.wine.WineRunExeCommandInternal;
 import com.example.backend.command.model.wine.request.*;
 import com.example.backend.command.model.wine.template.WineCommandTemplateInternal;
 import com.example.backend.command.model.wine.template.WinePrefix;
+import com.example.backend.db.WineEnvironmentEntity;
 import com.example.backend.db.WineEnvironmentResource;
+import com.example.backend.db.WineRunnerResource;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 
+import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
 
@@ -19,15 +22,17 @@ import java.util.logging.Logger;
 @Consumes(MediaType.APPLICATION_JSON)
 public class WineCommandExecutorResource {
     private final Logger logger = Logger.getLogger(WineCommandExecutorResource.class.getName());
-
+    WineRunnerResource wineRunnerResource;
     WineCommandExecutorService wineCommandExecutorService;
     WineEnvironmentResource wineEnvironmentResource;
 
     @Inject
     public WineCommandExecutorResource(WineCommandExecutorService wineCommandExecutorService,
-                                       WineEnvironmentResource wineEnvironmentResource) {
+                                       WineEnvironmentResource wineEnvironmentResource,
+                                       WineRunnerResource wineRunnerResource) {
         this.wineEnvironmentResource = wineEnvironmentResource;
         this.wineCommandExecutorService = wineCommandExecutorService;
+        this.wineRunnerResource = wineRunnerResource;
     }
 
     @GET
@@ -45,9 +50,11 @@ public class WineCommandExecutorResource {
 
     @POST
     @Path("runExe")
+    @Transactional
     public CommandResult runExe(WineRunExeRequest command) {
-        return wineCommandExecutorService.runExe(new WineRunExeCommandInternal(new WinePrefix(wineEnvironmentResource.getSingle(command.getWineEnvironmentName()).winePrefix
-                , command.getWineEnvironmentName()),
+        WineEnvironmentEntity wineEnvironmentEntity = WineEnvironmentEntity.findById(command.getWineEnvironmentName());
+        List<WineEnvironmentEntity> listofAll = WineEnvironmentEntity.listAll();
+        return wineCommandExecutorService.runExe(new WineRunExeCommandInternal(wineEnvironmentEntity,
                 command.getExeAbsolutePath()));
     }
 
@@ -60,6 +67,7 @@ public class WineCommandExecutorResource {
 
     @GET
     @Path("getDllOverrides")
+    @Transactional
     public Map<String, String> getDllOverrides() {
         return wineCommandExecutorService.getDllOverrides();
     }

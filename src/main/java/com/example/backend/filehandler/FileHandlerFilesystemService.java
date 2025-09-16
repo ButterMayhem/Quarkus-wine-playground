@@ -13,9 +13,12 @@ import com.example.backend.filehandler.model.runner.RunnerPort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import org.apache.commons.io.FileUtils;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Collection;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -56,8 +59,19 @@ public class FileHandlerFilesystemService {
         WineRunnerEntity wineRunnerEntity = new WineRunnerEntity();
         wineRunnerEntity.runnerName = result.name();
         wineRunnerEntity.runnerPath = result.absolutePath();
+        wineRunnerEntity.runnerExePath = getWineFileFromRunnerPath(wineRunnerEntity.runnerPath).getAbsolutePath();
         wineRunnerEntity.persistAndFlush();
         return result;
+    }
+
+    private File getWineFileFromRunnerPath(String absolutePathToRunnerDirectory) {
+        Collection<File> files = FileUtils.listFiles(new File(absolutePathToRunnerDirectory), null, true);
+        for (File file : files) {
+            if (file.getParentFile().getName().equals("bin") && file.getName().equals("wine")) {
+                return file;
+            }
+        }
+        throw new RuntimeException("Failed to find wine executable in directory and subdirectories " + absolutePathToRunnerDirectory);
     }
 
     private void createDesktopFile(FileHandler fileHandler) throws IOException {

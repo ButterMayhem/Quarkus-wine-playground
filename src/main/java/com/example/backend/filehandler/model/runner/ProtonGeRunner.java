@@ -35,7 +35,13 @@ public class ProtonGeRunner implements RunnerPort {
             logger.log(Level.WARNING, "Failed to download latest proton-ge");
             throw new RuntimeException("Failed to download latest proton-ge");
         }
-        return new RunnerDownloadResult(result.get().getName(), result.get().getAbsolutePath());
+        return new RunnerDownloadResult(result.get().getName(), result.get().getAbsolutePath(),
+                getWineExePath(result.get()).toString());
+    }
+
+    @Override
+    public File getWineExePath(File rootDirectory) {
+        return rootDirectory.toPath().resolve("files", "bin", "wine").toFile();
     }
 
 

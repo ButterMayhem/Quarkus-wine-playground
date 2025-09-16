@@ -1,20 +1,16 @@
 package com.example;
 
 import com.example.backend.db.WineRunnerEntity;
-import com.example.backend.db.WineRunnerResource;
 import com.example.backend.filehandler.FileHandlerPathConstants;
-import com.example.backend.filehandler.model.RunnerDownloader;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.path.json.JsonPath;
 import io.restassured.response.Response;
-import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import static com.example.backend.command.CommandResult.RESPONSE_COMMAND_EXIT_CODE;
 import static io.restassured.RestAssured.when;
@@ -23,10 +19,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @QuarkusTest
 public class FileHandlerFilesystemServiceTest {
-    @Inject
-    RunnerDownloader runnerDownloader;
-    @Inject
-    WineRunnerResource wineRunnerResource;
 
     @Test
     public void testFileHandlerFilesystemService__FilesDontExist() throws IOException {
@@ -58,7 +50,6 @@ public class FileHandlerFilesystemServiceTest {
         assertEquals(200, response.statusCode());
         JsonPath jsonPath = response.jsonPath();
         final String runnerName = jsonPath.getString("name");
-        List<WineRunnerEntity> wineRunnerEntity = wineRunnerResource.get();
         assertNotNull(WineRunnerEntity.findById(runnerName));
     }
 

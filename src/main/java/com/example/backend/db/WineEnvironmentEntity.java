@@ -15,9 +15,7 @@ public class WineEnvironmentEntity extends PanacheEntityBase {
     @Column(unique = true)
     public String wineEnvironmentName;
 
-
-    @OneToOne
-    @JoinColumn(name = "wine_runner_runner_name")
+    @ManyToOne(fetch = FetchType.EAGER)
     public WineRunnerEntity wineRunnerEntity;
 
     @ElementCollection(fetch = FetchType.EAGER)
@@ -27,11 +25,4 @@ public class WineEnvironmentEntity extends PanacheEntityBase {
     @Column(columnDefinition = "json")
     public String additionalAttributes;
 
-    public WineRunnerEntity getWineRunner() {
-        return wineRunnerEntity;
-    }
-
-    public void setWineRunner(WineRunnerEntity wineRunnerEntity) {
-        this.wineRunnerEntity = wineRunnerEntity;
-    }
 }
